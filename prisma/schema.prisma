@@ -1,0 +1,261 @@
+// Huper Optik Việt Nam – website, báo giá, đại lý và bảo hành điện tử
+// Lược đồ dữ liệu (PostgreSQL / Supabase)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Tài khoản ----------
+
+enum Role {
+  ADMIN // nhà phân phối: toàn quyền
+  STAFF // nhân viên nhà phân phối: xem/kích hoạt bảo hành, xử lý báo giá; không sửa giá, đại lý
+  DEALER // đại lý: chỉ kích hoạt bảo hành trong phạm vi được cấp và xem báo giá gửi về đại lý mình
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(DEALER)
+  active       Boolean  @default(true)
+  dealerId     String?
+  dealer       Dealer?  @relation(fields: [dealerId], references: [id])
+  createdAt    DateTime @default(now())
+
+  sessions   Session[]
+  warranties Warranty[]
+}
+
+model Session {
+  id        String   @id // token đã băm
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model LoginFailure {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
+// ---------- Đại lý & quyền bảo hành ----------
+
+model Dealer {
+  id            String   @id @default(cuid())
+  code          String   @unique // DL001…
+  name          String
+  province      String
+  address       String
+  phone         String
+  mapUrl        String?
+  active        Boolean  @default(true) // false = khoá: không đăng nhập, ẩn khỏi website
+  showOnSite    Boolean  @default(true) // hiện trong mục Hệ thống đại lý
+  // Quyền bảo hành do nhà phân phối cấp
+  canWarranty   Boolean  @default(false)
+  allowedSeries String[] @default([]) // mã dòng film được kích hoạt bảo hành (FilmSeries.code)
+  quota         Int? // hạn mức số lượt kích hoạt; null = không giới hạn
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  users      User[]
+  warranties Warranty[]
+  quotes     QuoteRequest[]
+}
+
+// ---------- Sản phẩm & bảng giá ----------
+
+model FilmSeries {
+  id            String  @id @default(cuid())
+  code          String  @unique // ceramic, select…
+  name          String
+  description   String  @default("")
+  warrantyYears Int     @default(10)
+  active        Boolean @default(true)
+  sortOrder     Int     @default(0)
+
+  films Film[]
+}
+
+model Film {
+  id       String     @id @default(cuid())
+  code     String     @unique // C30, SD…
+  name     String
+  seriesId String
+  series   FilmSeries @relation(fields: [seriesId], references: [id])
+  vlt      Int? // % truyền sáng
+  uv       Int?       @default(99)
+  glare    Int? // % giảm chói
+  privacy  Int? // % riêng tư ban ngày
+  tser     Int? // % tổng năng lượng mặt trời bị loại bỏ
+  active   Boolean    @default(true)
+  sortOrder Int       @default(0)
+
+  prices FilmPrice[]
+}
+
+model Position {
+  id        String @id @default(cuid())
+  code      String @unique
+  name      String
+  shortName String
+  sortOrder Int    @default(0)
+
+  prices FilmPrice[]
+}
+
+// Phân khúc xe. factor tính theo % so với giá chuẩn (100 = giá chuẩn)
+model VehicleClass {
+  id        String @id @default(cuid())
+  code      String @unique
+  name      String
+  factor    Int    @default(100)
+  sortOrder Int    @default(0)
+
+  models CarModel[]
+}
+
+// Đơn giá chuẩn ĐÃ GỒM VAT của một mã film tại một vị trí (phân khúc chuẩn = 100%). 0 = không áp dụng.
+model FilmPrice {
+  filmId     String
+  film       Film     @relation(fields: [filmId], references: [id], onDelete: Cascade)
+  positionId String
+  position   Position @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  price      Int      @default(0)
+
+  @@id([filmId, positionId])
+}
+
+// ---------- Xe ----------
+
+model CarBrand {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  sortOrder Int        @default(0)
+  models    CarModel[]
+}
+
+model CarModel {
+  id         String       @id @default(cuid())
+  brandId    String
+  brand      CarBrand     @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  name       String
+  classId    String
+  class      VehicleClass @relation(fields: [classId], references: [id])
+  yearFrom   Int
+  yearTo     Int?         // null = đến nay
+  hasSunroof Boolean      @default(false)
+  active     Boolean      @default(true)
+
+  @@unique([brandId, name])
+}
+
+// ---------- Bảo hành điện tử ----------
+
+enum WarrantyStatus {
+  ACTIVE
+  REVOKED
+}
+
+model Warranty {
+  id           String         @id @default(cuid())
+  code         String         @unique // HO26-XXXXXX
+  status       WarrantyStatus @default(ACTIVE)
+  dealerId     String
+  dealer       Dealer         @relation(fields: [dealerId], references: [id])
+  createdById  String?
+  createdBy    User?          @relation(fields: [createdById], references: [id])
+  customerName String
+  phone        String
+  email        String?
+  plate        String // đã chuẩn hoá (chữ hoa, bỏ ký tự đặc biệt)
+  vin          String?
+  carBrand     String
+  carModel     String
+  carYear      Int
+  color        String?
+  installDate  DateTime
+  note         String?
+  revokeReason String?
+  revokedAt    DateTime?
+  createdAt    DateTime       @default(now())
+
+  items WarrantyItem[]
+
+  @@index([plate])
+  @@index([phone])
+  @@index([vin])
+  @@index([dealerId, createdAt])
+}
+
+model WarrantyItem {
+  id         String   @id @default(cuid())
+  warrantyId String
+  warranty   Warranty @relation(fields: [warrantyId], references: [id], onDelete: Cascade)
+  position   String // tên vị trí tại thời điểm kích hoạt
+  filmCode   String
+  filmName   String
+  seriesCode String
+  years      Int
+  expiresAt  DateTime
+  sortOrder  Int      @default(0)
+
+  @@index([warrantyId])
+}
+
+// ---------- Yêu cầu báo giá từ website ----------
+
+enum QuoteStatus {
+  NEW
+  CONTACTED
+  DONE
+  CANCELLED
+}
+
+model QuoteRequest {
+  id        String      @id @default(cuid())
+  code      String      @unique
+  status    QuoteStatus @default(NEW)
+  name      String
+  phone     String
+  dealerId  String?
+  dealer    Dealer?     @relation(fields: [dealerId], references: [id])
+  carBrand  String
+  carModel  String
+  carYear   Int
+  className String
+  items     Json // [{position, filmCode, filmName, price}]
+  total     Int
+  note      String?
+  createdAt DateTime    @default(now())
+
+  @@index([dealerId, createdAt])
+}
+
+// ---------- Cài đặt & nhật ký ----------
+
+model AppSetting {
+  key   String @id
+  value String
+}
+
+model AuditLog {
+  id     String   @id @default(cuid())
+  at     DateTime @default(now())
+  actor  String
+  action String
+
+  @@index([at])
+}
