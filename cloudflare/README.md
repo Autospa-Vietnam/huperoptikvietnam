@@ -11,3 +11,9 @@ Chạy trên Cloudflare Workers (static assets) như autospavietnam.com.
 node build.mjs
 npx wrangler deploy
 ```
+
+## Tên miền (từ 24/12/2026)
+
+- `huperoptik.com.vn` gắn vào Worker `huperoptik`; `www` gắn vào Worker `huperoptik-www`, chỉ chuyển hướng 301 về tên miền chính.
+- `baohanh` (A 45.252.248.100), `mail` (A 103.28.39.15) và MX để chế độ DNS only, không bật proxy.
+- Quay lại web cũ: gỡ hai tên miền khỏi Worker, tạo lại A `@` → 103.90.232.87 và CNAME `www` → `huperoptik.com.vn`, cả hai DNS only.
