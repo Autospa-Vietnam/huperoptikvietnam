@@ -142,7 +142,7 @@ const firstPara = (id) => {
 const teaser = (id) => cut(firstPara(id).replace(/[^.]*:$/, "").trim(), 190);
 const strengths = (id) => clean(post(id).content.match(/<ul[\s\S]*?<\/ul>/)?.[0] ?? "");
 const catCard = (c) => `<article class="sp"><a href="${c.path}" aria-label="${c.name}">${mosaic(c)}</a><h3><a href="${c.path}">${c.short ?? c.name}</a></h3><p>${esc(teaser(c.intro))}</p>${btn(c.path, "Xem thêm")}</article>`;
-const newsCard = (p) => `<article class="bai"><a class="anh" href="${p.path}"${p.image ? ` style="background-image:url('${p.image}')"` : ""} aria-label="${esc(p.title)}">${p.image ? "" : rhino}</a><time datetime="${p.date}">${p.date.split("-").reverse().join("/")}</time><h3><a href="${p.path}">${esc(p.title)}</a></h3><p>${esc(cut(text(p.content), 150))}</p></article>`;
+const newsCard = (p) => `<article class="bai"><a class="anh" href="${p.path}"${p.image ? ` style="background-image:url('${p.image}')"` : ""} aria-label="${esc(p.title)}">${p.image ? "" : '<img src="/img/te-giac.svg" alt="" loading="lazy">'}</a><time datetime="${p.date}">${p.date.split("-").reverse().join("/")}</time><h3><a href="${p.path}">${esc(p.title)}</a></h3><p>${esc(cut(text(p.content), 150))}</p></article>`;
 const cta = `<section class="toi cta"><div class="w"><h2>Bảo vệ xe và ngôi nhà của bạn ngay hôm nay!</h2><p>Hotline <a href="${TEL}">${HOTLINE}</a> · Email <a href="mailto:${EMAIL}">${EMAIL}</a></p><div class="hang">${btn(TEL, "Gọi tư vấn")}${btn(ZALO, "Nhắn Zalo")}${btn("/store/", "Tìm đại lý")}</div><div class="mxh"><a href="${FACEBOOK}" aria-label="Facebook">${ic.fb}</a><a href="${MESSENGER}" aria-label="Messenger">${ic.mess}</a></div></div></section>`;
 const split = (kicker, title, img, desc, buttons) => `<section class="doi"><div class="trai" style="background-image:url(${img})"><div><small>${kicker}</small><h1>${title}</h1>${buttons}</div></div><div class="phai"><div>${desc}</div></div></section>`;
 
@@ -229,7 +229,7 @@ for (const p of posts) {
     path: decodeURI(p.path), active: back[0], title: p.seoTitle, desc: p.seoDesc || cut(text(p.content), 155), image: p.image || undefined, lastmod: p.modified, type: "article",
     body: film
       ? `<section class="w dau"><nav class="vt2"><a href="${back[0]}">${back[1]}</a></nav><h1>${esc(p.title)}</h1><div class="phims">${filmBlock(p)}</div>${p.image ? `<img class="anhphim" src="${p.image}" alt="${esc(p.title)}" loading="lazy">` : ""}</section>${cta}`
-      : `<article class="w dau hep2"><nav class="vt2"><a href="${back[0]}">${back[1]}</a></nav><h1>${esc(p.title)}</h1><time datetime="${p.date}">${p.date.split("-").reverse().join("/")}</time><div class="bv">${clean(p.content)}</div></article><section class="w"><h2>Bài viết khác</h2><div class="luoi3 ke">${same.map(newsCard).join("")}</div></section>${cta}`,
+      : `<article class="w dau hep2"><nav class="vt2"><a href="${back[0]}">${back[1]}</a></nav><h1>${esc(p.title)}</h1><time datetime="${p.date}">${p.date.split("-").reverse().join("/")}</time><div class="bv">${p.path === BAO_GIA ? clean(p.content.replace(/-280x280/g, "")) : clean(p.content)}</div></article><section class="w"><h2>Bài viết khác</h2><div class="luoi3 ke">${same.map(newsCard).join("")}</div></section>${cta}`,
   });
 }
 
