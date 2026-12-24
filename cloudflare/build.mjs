@@ -3,6 +3,7 @@
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { GIA, THAN, XE, kieuThan } from "./static/gia.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const read = (f) => readFileSync(join(root, "data", f), "utf8");
@@ -39,6 +40,11 @@ const CATS = [
   { id: 81, path: NHA + "phim-cho-can-ho/", name: "Phim cho Nhà kính", intro: 614, img: "sp-nha-kinh", color: "#ffc400", group: "nha" },
   { id: 82, path: NHA + "phim-an-toan/", name: "Phim An toàn", intro: 613, img: "sp-an-toan", color: "#e8503a", group: "nha" },
 ];
+// Trang chỉ giới thiệu, không có giá. Không gắn tên Hüper Optik vào dòng phim này.
+const CERAMIC = {
+  path: OTO + "phim-ceramic-truyen-thong/", name: "Phim Ceramic truyền thống", img: "sp-phim-ceramic", color: "#3a3f42",
+  teaser: "Black Ceramic, dòng phim gốm tông đen, cản nhiệt hồng ngoại và hơn 99% tia UV, không cản sóng điện thoại hay định vị.",
+};
 const FILM_IDS = [961, 963, 962, 960, 964, 945, 946]; // C05, C15, C20, C30, C40, Drei, Sech
 const FILM_CODE = { 961: "C05", 963: "C15", 962: "C20", 960: "C30", 964: "C40", 945: "Drei", 946: "Sech" };
 
@@ -79,7 +85,7 @@ const ic = {
 };
 const menu = [
   ["/", "Trang chủ"],
-  ["/phim-cach-nhiet-o-to/", "Phim ô tô", CATS.filter((c) => c.group === "oto").map((c) => [c.path, c.name])],
+  ["/phim-cach-nhiet-o-to/", "Phim ô tô", [...CATS.filter((c) => c.group === "oto"), CERAMIC].map((c) => [c.path, c.name])],
   ["/phim-cach-nhiet-nha-kinh/", "Phim nhà kính", CATS.filter((c) => c.group === "nha").map((c) => [c.path, c.name])],
   ["/chuyen-muc/tin-tuc/", "Blog"],
   ["/store/", "Đại lý"],
@@ -140,7 +146,7 @@ const firstPara = (id) => {
 };
 const teaser = (id) => cut(firstPara(id).replace(/[^.]*:$/, "").trim(), 190);
 const strengths = (id) => clean(post(id).content.match(/<ul[\s\S]*?<\/ul>/)?.[0] ?? "");
-const catCard = (c) => `<article class="sp"><a href="${c.path}" aria-label="${c.name}">${mosaic(c)}</a><h3><a href="${c.path}">${c.short ?? c.name}</a></h3><p>${esc(teaser(c.intro))}</p>${btn(c.path, "Xem thêm")}</article>`;
+const catCard = (c) => `<article class="sp"><a href="${c.path}" aria-label="${c.name}">${mosaic(c)}</a><h3><a href="${c.path}">${c.short ?? c.name}</a></h3><p>${esc(c.teaser ?? teaser(c.intro))}</p>${btn(c.path, "Xem thêm")}</article>`;
 const newsCard = (p) => `<article class="bai"><a class="anh" href="${p.path}"${p.image ? ` style="background-image:url('${p.image}')"` : ""} aria-label="${esc(p.title)}">${p.image ? "" : '<img src="/img/te-giac.svg" alt="" loading="lazy">'}</a><time datetime="${p.date}">${p.date.split("-").reverse().join("/")}</time><h3><a href="${p.path}">${esc(p.title)}</a></h3><p>${esc(cut(text(p.content), 150))}</p></article>`;
 const cta = `<section class="toi cta"><div class="w"><h2>Bảo vệ xe và ngôi nhà của bạn ngay hôm nay!</h2><p>Hotline <a href="${TEL}">${HOTLINE}</a> · Email <a href="mailto:${EMAIL}">${EMAIL}</a></p><div class="hang">${btn(TEL, "Gọi tư vấn")}${btn(ZALO, "Nhắn Zalo")}${btn("/store/", "Tìm đại lý")}</div><div class="mxh"><a href="${FACEBOOK}" aria-label="Facebook">${ic.fb}</a><a href="${MESSENGER}" aria-label="Messenger">${ic.mess}</a></div></div></section>`;
 const split = (kicker, title, img, desc, buttons) => `<section class="doi"><div class="trai" style="background-image:url(${img})"><div><small>${kicker}</small><h1>${title}</h1>${buttons}</div></div><div class="phai"><div>${desc}</div></div></section>`;
@@ -172,29 +178,35 @@ const FEAT = [
 ];
 const home = post(310);
 const news = posts.filter((p) => p.cats.includes(1)).sort((a, b) => b.date.localeCompare(a.date));
-// Bảng tự tạo báo giá hiện trước trang chủ, mỗi lượt ghé web một lần (static/bao-gia.js).
+// Trang mở đầu (ô hỏi tư vấn và bảng tự tạo báo giá) hiện trước trang chủ, mỗi lượt ghé web một lần (static/bao-gia.js).
 // Mặc định ẩn, nên không có JavaScript vẫn xem được trang chủ.
-const tuVan = `<div id="tu-van" role="dialog" aria-modal="true" aria-labelledby="tv-ten" hidden>
+const tuVan = `<div id="tu-van" role="dialog" aria-modal="true" aria-labelledby="hoi-ten" hidden>
 <div class="dau-tv"><div>${wordmark}<button class="vao" type="button">Vào trang chủ</button></div></div>
-<div class="khung"><h1 id="tv-ten">Tự tạo báo giá <span>Hüper Optik</span></h1>
+<section class="hoi"><div class="khung"><div class="cot"><h1 id="hoi-ten">Bạn muốn tư vấn phim cách nhiệt</h1>
+<p class="dan-hoi">Cứ hỏi tự nhiên như đang nhắn tin, Hüper Optik trả lời bạn ngay.</p>
+<form><textarea rows="1" maxlength="500" placeholder="Nhập câu hỏi của bạn…" aria-label="Câu hỏi của bạn" enterkeyhint="send"></textarea><button class="gui" aria-label="Gửi câu hỏi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
+<div class="goi-y">${["Dán xe sedan giá bao nhiêu?", "Kính lái nên dán mã nào?", "C20 và C05 khác gì nhau?", "Đại lý ở Hà Nội"].map((q) => `<button type="button">${q}</button>`).join("")}<button class="xuong">Tự tính giá theo xe ↓</button></div>
+<div class="cac-luot" aria-live="polite"><div class="dap chao"><span class="te"></span><p class="loi">Chào anh/chị! Em là trợ lý của Hüper Optik. Anh/chị đang đi xe gì, và muốn xe mát hơn hay kín đáo hơn ạ?</p></div></div>
+<p class="mien">Trợ lý AI trả lời theo thông tin và bảng giá trên web. Giá cuối cùng được xác nhận khi xem xe.</p></div></div></section>
+<section class="tinh-gia"><div class="khung"><h2>Tự tạo báo giá</h2>
 <p class="dan-tv">Chọn xe, kính nóc và mã phim cho từng vị trí kính. Web tự tính giá đã gồm VAT, tạo báo giá để anh/chị gửi về email hoặc Zalo lưu lại.</p>
 <div class="luoi"><div class="hop">
-<h2><em>1</em>Xe của bạn</h2>
+<h3><em>1</em>Xe của bạn</h3>
 <div class="xe"><label><span>Hãng xe</span><select id="tv-hang"><option value="">Chọn hãng</option></select></label><label><span>Dòng xe</span><select id="tv-xe"><option value="">Chọn dòng xe</option></select></label></div>
 <label><span>Kiểu thân xe (tính số kính sườn)</span><select id="tv-than"></select></label>
 <p class="luu-y" hidden></p>
-<h2><em>2</em>Kính nóc</h2><select id="tv-noc" aria-label="Kính nóc"></select>
-<h2><em>3</em>Mã phim cho từng vị trí</h2>
+<h3><em>2</em>Kính nóc</h3><select id="tv-noc" aria-label="Kính nóc"></select>
+<h3><em>3</em>Mã phim cho từng vị trí</h3>
 <div class="cac-hang"><div class="kinh ten"><span class="vi">Vị trí</span><span>Mã phim</span><span class="dg">Đơn giá</span><span class="sl">Số lượng</span></div></div>
 </div><div class="hop ket">
-<h2>Bảng tính báo giá</h2><p class="tom"></p>
+<h3>Bảng tính báo giá</h3><p class="tom"></p>
 <table class="bang"><tbody></tbody><tfoot><tr><td>Tổng cộng</td><td class="tong" aria-live="polite"></td></tr></tfoot></table>
 <p class="nho">Giá đã gồm phim, công lắp đặt và VAT. Bảo hành điện tử 10 năm của Hüper Optik.</p>
 <div class="khach-tv"><input name="ten" placeholder="Họ tên" aria-label="Họ tên" autocomplete="name" maxlength="120"><input name="sdt" placeholder="Số điện thoại" aria-label="Số điện thoại" type="tel" autocomplete="tel" maxlength="20"><input name="email" placeholder="Email (không bắt buộc)" aria-label="Email, không bắt buộc" type="email" autocomplete="email" maxlength="150"></div>
 <button class="tao" type="button">Tạo báo giá, gửi email hoặc Zalo</button><button class="vao" type="button">Vào trang chủ →</button>
 <p class="nho nhac">Chọn hãng và dòng xe để web tính đúng số kính sườn. Nếu không có xe trong danh sách, hãy chọn kiểu thân xe.</p>
 <div class="lien"><a href="${TEL}">Gọi ${HOTLINE}</a><a href="${ZALO}" target="_blank" rel="noopener">Nhắn Zalo</a></div>
-</div></div></div></div>
+</div></div></div></section></div>
 <script>try{if(!sessionStorage.ho_vao&&location.hash.length<2)document.getElementById("tu-van").hidden=false}catch(e){}</script>
 <dialog id="to-bao-gia" aria-labelledby="to-ten"><button class="dong" type="button" aria-label="Đóng">✕</button>
 <div class="dau-to"><div><h2 id="to-ten">Hüper Optik · Báo giá</h2><p>huperoptik.com.vn · ${HOTLINE}</p></div><p class="so"></p></div>
@@ -205,9 +217,9 @@ const tuVan = `<div id="tu-van" role="dialog" aria-modal="true" aria-labelledby=
 <p class="tin" role="status"></p><textarea readonly hidden aria-label="Nội dung báo giá"></textarea></dialog>
 `;
 page({
-  head: '<link rel="stylesheet" href="/bao-gia.css">', truoc: tuVan, js: '<script src="/bao-gia.js" defer></script>',
+  head: '<link rel="stylesheet" href="/bao-gia.css">', truoc: tuVan, js: '<script src="/bao-gia.js" type="module"></script>',
   path: "/", title: home.seoTitle, desc: home.seoDesc, lastmod: home.modified,
-  body: `<section class="hero"><div class="w"><h1 aria-label="Hüper Optik – Phim cách nhiệt">${wordmark}<span>Phim cách nhiệt</span></h1><div class="hang">${btn(BAO_GIA, "Nhận báo giá", "to")}${btn("/store/", "Hệ thống đại lý", "to")}</div><button class="tv-lai" type="button" hidden>← Quay lại tính giá theo xe</button></div></section>
+  body: `<section class="hero"><div class="w"><h1 aria-label="Hüper Optik – Phim cách nhiệt">${wordmark}<span>Phim cách nhiệt</span></h1><div class="hang">${btn(BAO_GIA, "Nhận báo giá", "to")}${btn("/store/", "Hệ thống đại lý", "to")}</div><button class="tv-lai" type="button" hidden>← Quay lại hỏi tư vấn, tính giá</button></div></section>
 <section class="w gt"><h2>Hüper Optik™ Touch of Life</h2><p class="dan">Phim cách nhiệt Hüper Optik Ceramic Series được sản xuất bởi công nghệ men gốm đa lớp, với vật liệu siêu cứng Titanium Nitride (TiN), không sử dụng kim loại và không nhuộm màu. Mang đến cho người tiêu dùng một sản phẩm siêu bền trong điều kiện thời tiết khắc nghiệt nhất.</p>
 <div class="luoi3">${FEAT.map(([t, d, i]) => `<div>${hex(i)}<h3>${t}</h3><p>${d}</p></div>`).join("")}</div></section>
 <section class="toi"><div class="w hai"><div><h2>Những điểm đột phá của Ceramic</h2><img src="/img/lon.jpg" alt="Kỹ thuật viên Hüper Optik dán phim cách nhiệt cho xe" loading="lazy" width="900" height="900"></div><div><p>Hüper Optik Ceramic Series là dòng phim cách nhiệt hàng đầu của chúng tôi. Đây là thương hiệu được người tiêu dùng ưa chuộng nhất bởi công nghệ cách nhiệt, chống nắng đến từ Đức. Các dòng phim Ceramic được sản xuất bằng Titanium Nitride (TiN) đa lớp. Dòng phim này đã được cấp bằng sáng chế của Hoa Kỳ * cho cấu trúc phim đa lớp sáng tạo.</p>${btn(CATS[0].path, "Xem thêm")}<img src="/img/nho.jpg" alt="Xe đã dán phim cách nhiệt Hüper Optik" loading="lazy" width="700" height="700"><p class="rhino"><b>Black Rhino</b>Kín đáo sang trọng – Cản nhiệt hiệu quả – Tầm nhìn khác biệt</p></div></div></section>
@@ -226,7 +238,7 @@ for (const [id, g, name, img] of groups) {
   const p = post(id);
   const ps = [...p.content.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])).filter((t) => t.length > 60);
   const body = `${split("Hüper Optik", name, img, `<h2>Hiệu suất Bền bỉ và Phi thường</h2>${[...new Set(ps)].map((t) => `<p>${esc(t)}</p>`).join("")}`, btn(BAO_GIA, "Nhận báo giá", "to"))}
-<section class="w"><h2>Các dòng phim</h2><div class="luoi${g === "oto" ? 2 : 3}">${CATS.filter((c) => c.group === g).map(catCard).join("")}</div></section>${cta}`;
+<section class="w"><h2>Các dòng phim</h2><div class="luoi3">${[...CATS.filter((c) => c.group === g), ...(g === "oto" ? [CERAMIC] : [])].map(catCard).join("")}</div></section>${cta}`;
   page({ path: p.path, title: p.seoTitle, desc: p.seoDesc || cut(ps[0], 155), body, lastmod: p.modified });
   // trang danh mục cha của WordPress có cùng nội dung
   const catPath = g === "oto" ? OTO : NHA;
@@ -250,6 +262,12 @@ ${films.length ? `<section class="w phims">${films.map(filmBlock).join("")}<p cl
 ${others.length ? `<section class="w"><h2>Tìm hiểu thêm</h2><div class="luoi3 ke">${others.map(newsCard).join("")}</div></section>` : ""}${cta}`,
   });
 }
+
+// Phim Ceramic truyền thống (Black Ceramic)
+page({
+  path: CERAMIC.path, title: "Phim Ceramic truyền thống - Black Ceramic", desc: CERAMIC.teaser, image: `/img/${CERAMIC.img}.jpg`, lastmod: "2026-12-24",
+  body: `${split("Phim ô tô", CERAMIC.name, `/img/${CERAMIC.img}.jpg`, `<h2>Black Ceramic</h2><p>Black Ceramic là dòng phim cách nhiệt gốm truyền thống dành cho ô tô, tông đen sang trọng, giúp xe mát và kín đáo hơn mà không gây nhiễu sóng.</p><ul><li>Cản nhiệt hồng ngoại, giảm nóng trong xe khi đi và đỗ dưới nắng</li><li>Chặn hơn 99% tia UV, bảo vệ da, mắt và nội thất</li><li>Không cản sóng điện thoại hay định vị GPS</li><li>Có nhiều mức sáng tối: loại sáng cho kính lái, loại tối cho kính sườn, kính hậu và kính nóc</li></ul>`, btn(TEL, "Gọi tư vấn", "to"))}${cta}`,
+});
 
 // Bài viết
 for (const p of posts) {
@@ -284,7 +302,7 @@ page({
 page({ path: "/404", title: "Không tìm thấy trang - Huper Optik Việt Nam", index: false, body: `<section class="w dau giua"><h1>Không tìm thấy trang</h1><p>Trang bạn tìm không còn hoặc đã đổi địa chỉ.</p>${btn("/", "Về trang chủ")}</section>` });
 
 // Tìm kiếm, sitemap, chuyển hướng
-const idx = [...CATS.map((c) => [c.name + (c.sub ? " – " + c.sub : ""), c.path, ""]), ...posts.map((p) => [p.title, p.path, cut(text(p.content), 400)])];
+const idx = [[`${CERAMIC.name} – Black Ceramic`, CERAMIC.path, CERAMIC.teaser], ...CATS.map((c) => [c.name + (c.sub ? " – " + c.sub : ""), c.path, ""]), ...posts.map((p) => [p.title, p.path, cut(text(p.content), 400)])];
 writeFileSync(join(root, "dist/tim-kiem.json"), JSON.stringify(idx));
 writeFileSync(join(root, "dist/sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `<url><loc>${DOMAIN}${encodeURI(p.path)}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
 writeFileSync(join(root, "dist/robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${DOMAIN}/sitemap.xml\n`);
@@ -294,8 +312,7 @@ const redirects = [
   [OTO + "nano-ceramic/", CATS[0].path], [NHA + "phim-cho-nha-kinh/", CATS[4].path],
   // Phim CSD hãng đã ngừng sản xuất
   [OTO + "phimtruyenthong/", "/phim-cach-nhiet-o-to/"], ["/phim-cach-nhiet-truyen-thong/", "/phim-cach-nhiet-o-to/"],
-  // Dòng Black Ceramic đã bỏ khỏi web (bản cũ nằm ở commit "Thêm dòng phim Black Ceramic vào phim ô tô")
-  [OTO + "black-ceramic/", "/phim-cach-nhiet-o-to/"],
+  [OTO + "black-ceramic/", CERAMIC.path],
   ...PLACEHOLDER.map((p) => [p.path, CATS.find((c) => p.cats.includes(c.id)).path]),
 ];
 writeFileSync(join(root, "dist/_redirects"), redirects.map(([a, b]) => `${a} ${b} 301`).join("\n") + "\n");
@@ -309,9 +326,55 @@ writeFileSync(join(root, "dist/_headers"), `/*
   Cache-Control: public, max-age=2592000
 /img/*
   Cache-Control: public, max-age=86400
+/tu-van.json
+  X-Robots-Tag: noindex
 https://huperoptik.autospavietnam.workers.dev/*
   X-Robots-Tag: noindex
 `);
+// Bảng giá ở bài 854 phải khớp với static/gia.mjs
+const o854 = [...post(854).content.matchAll(/<tr>(.*?)<\/tr>/g)].map((r) => [...r[1].matchAll(/<td>(.*?)<\/td>/g)].map((c) => c[1]));
+const so = (x) => (/^\d/.test(x) ? +x.replace(/\./g, "") : null);
+const tien = (n) => n.toLocaleString("de-DE");
+for (const [ma, g] of Object.entries(GIA)) {
+  const r = o854.find((x) => x[1]?.split("/").includes(ma));
+  if (!r || [g[0], g[1], g[3], g[4]].some((v, i) => v !== so(r[i + 2]))) throw new Error(`Giá ${ma} ở bài 854 khác static/gia.mjs`);
+}
+
+// Dữ liệu cho ô hỏi tư vấn (src/worker.js đọc /tu-van.json), lấy từ chính nội dung, thông số, giá và đại lý của web
+const GOI = [["Black Rhino", "DREI", "C20", "C05", "C05"], ["Black Rhino", "DREI", "C20", "C15", "C15"], ["X3 Ceramics", "C40", "C20", "C15", "C15"]];
+const goiGia = (n) => GOI.map(([ten, a, b, c, d]) => `${ten} (kính lái ${a}, sườn trước ${b}, ${n ? `sườn sau ${c}, ` : ""}kính hậu ${d}): ${tien(GIA[a][0] + 2 * GIA[b][1] + n * GIA[c][2] + GIA[d][3])}đ`).join("; ");
+for (const [ten, ...ma] of GOI) {
+  const r = o854.find((x) => x[0] === ten && x.length === 6 && x.slice(1, 5).every((v, i) => v.split("/").includes(ma[i])));
+  if (!r || !goiGia(2).includes(`${tien(so(r[5]))}đ`)) throw new Error(`Giá gói ${ten} ở bài 854 khác static/gia.mjs`);
+}
+const xeTheoThan = {};
+for (const [hang, ds] of Object.entries(XE)) for (const x of ds.split("|").map((y) => y.split(":"))) (xeTheoThan[kieuThan(x)] ??= []).push(hang.includes(",") ? x[0] : `${hang} ${x[0]}`);
+const bai = (id) => text(post(id).content).replace(/\s+/g, " ").trim();
+const tuVanAI = `HÃNG: Hüper Optik, thương hiệu phim cách nhiệt nguồn gốc Đức, hiện thuộc tập đoàn Eastman, phim sản xuất tại Mỹ. Hotline và Zalo ${HOTLINE}, email ${EMAIL}.
+BẢO HÀNH: bảo hành điện tử 10 năm với lỗi bong tróc, rạn nứt, bay màu của tự thân sản phẩm. Tra cứu ở mục Bảo hành trên web.
+THÔNG SỐ (VLT là phần trăm ánh sáng truyền qua, càng thấp càng tối và kín đáo; TSER là tổng năng lượng mặt trời bị loại bỏ, càng cao càng mát):
+${Object.entries(SPEC).filter(([k]) => k).map(([k, s]) => `- ${k}: VLT ${s.vlt}%, TSER ${s.tser}%, cản hơn 99% tia UV`).join("\n")}
+- C70: phim nano ceramic gần như trong suốt, web chưa có thông số.
+DÒNG PHIM: C05, C15, C20, C30, C40 là X3 Ceramics, phim gốm Titanium Nitride (TiN) nhiều lớp, không dùng kim loại, không nhuộm màu. Drei và Sech là phim kim loại Select Series, tráng nhiều lớp vàng và bạc.
+LỜI KHUYÊN CHỌN MÃ:
+- Kính lái chỉ dán Drei, Sech, C70, C40 hoặc C30. Không dán C20, C15, C05 cho kính lái.
+- Drei: ${bai(780).replace(/Mọi chi tiết.*$/, "")}
+${[946, 964, 960, 962, 963, 961].map((id) => `- ${FILM_CODE[id]}: ${bai(id)}`).join("\n")}
+- ${bai(798)}
+- Phim nên dán mặt trong của kính, dán mặt ngoài dễ bong tróc và xước.
+GIÁ 1 TẤM KÍNH Ô TÔ (đồng, đã gồm phim, công lắp đặt và VAT):
+${Object.entries(GIA).map(([k, g]) => `- ${k}: kính lái ${g[0] ? tien(g[0]) + "đ" : "không dán"}; kính sườn ${tien(g[1])}đ; kính hậu ${tien(g[3])}đ; kính nóc đơn ${tien(g[4])}đ`).join("\n")}
+- Sech: chưa có giá trên web, mời liên hệ.
+GIÁ KÍNH NÓC TRỌN BỘ (đồng, đã gồm phim, công lắp đặt và VAT). Panorama là 2 tấm, full kính nóc là 3 tấm:
+${Object.entries(GIA).map(([k, g]) => `- ${k}: nóc đơn ${tien(g[4])}đ; panorama ${tien(g[4] * 2)}đ; full kính nóc ${tien(g[4] * 3)}đ`).join("\n")}
+GIÁ TRỌN XE THEO KIỂU THÂN XE (đã gồm phim, công lắp đặt và VAT, chưa tính kính nóc):
+${THAN.map(([ma, ten, n]) => `- ${ten} (1 kính lái, ${2 + n} kính sườn, 1 kính hậu): ${goiGia(n)}. Xe: ${(xeTheoThan[ma] ?? []).join(", ")}`).join("\n")}
+Muốn chọn mã khác cho từng vị trí, khách dùng bảng "Tự tạo báo giá" ngay bên dưới ô chat, chọn hãng xe và dòng xe là ra giá.
+NHÀ KÍNH: có phim cách nhiệt cho căn hộ, nhà kính, tòa nhà thương mại và phim an toàn giữ cố định mảnh kính vỡ. Web chưa có giá, cần liên hệ để khảo sát và báo giá.
+ĐẠI LÝ (chỉ có ở các tỉnh này, xem tại huperoptik.com.vn/store/):
+${dealers.map((d) => `- ${d.tinh}: ${d.ten}, ${d.diaChi}, ĐT ${d.dt.join(" hoặc ")}`).join("\n")}`;
+writeFileSync(join(root, "dist/tu-van.json"), JSON.stringify({ duLieu: tuVanAI }));
+
 // Bỏ ảnh không trang nào dùng tới
 const used = pages.map((p) => readFileSync(join(root, "dist", p.path, "index.html"), "utf8")).join("");
 for (const f of readdirSync(join(root, "dist/wp-content/uploads"), { recursive: true, withFileTypes: true })) {

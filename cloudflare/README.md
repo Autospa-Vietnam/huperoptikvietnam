@@ -1,11 +1,15 @@
 # huperoptik.com.vn trên Cloudflare
 
-Website tĩnh, giao diện theo huperoptikusa.com, nội dung lấy từ web WordPress cũ và giữ nguyên đường dẫn.
+Website tĩnh và một Worker nhỏ cho ô hỏi tư vấn, giao diện theo huperoptikusa.com, nội dung lấy từ web WordPress cũ và giữ nguyên đường dẫn.
 Chạy trên Cloudflare Workers (static assets) như autospavietnam.com.
 
 - `data/noi-dung.json`: trang, sản phẩm và bài viết; `data/dai-ly.json`: danh sách đại lý
 - `static/`: ảnh, font, `site.css`, `site.js`
-- `static/bao-gia.js`, `static/bao-gia.css`: bảng "Tự tạo báo giá" hiện trước trang chủ. Giá (đã gồm VAT), mã phim và danh sách xe nằm ở đầu `bao-gia.js`, chép từ mục Hüper Optik trên autospavietnam.com, bỏ các mã BC. Không lưu thông tin khách.
+- `static/bao-gia.js`, `static/bao-gia.css`: trang mở đầu hiện trước trang chủ, gồm ô hỏi tư vấn và bảng "Tự tạo báo giá"
+- `static/img/porsche-918.jpg`: ảnh của EH L trên Unsplash (unsplash.com/photos/09o4rMqEIUE), Unsplash License, dùng thương mại được
+- `static/img/sp-phim-ceramic.jpg`: ảnh của Mathias Reding trên Unsplash (unsplash.com/photos/u-czF52u8S8), Unsplash License, đã cắt và chuyển đen trắng
+- `static/gia.mjs`: giá (đã gồm VAT), mã phim và danh sách xe, chép từ mục Hüper Optik trên autospavietnam.com, bỏ các mã BC. `build.mjs` báo lỗi nếu giá ở đây khác bảng giá trong bài 854.
+- `src/worker.js`: trả lời ô hỏi tư vấn (`POST /api/hoi`, Workers AI). Dữ liệu là `/tu-van.json` do `build.mjs` tạo. Câu trả lời có số không nằm trong dữ liệu sẽ bị loại. Không lưu thông tin khách.
 - `build.mjs`: dựng `dist/`, không cần cài thư viện
 
 ```bash
