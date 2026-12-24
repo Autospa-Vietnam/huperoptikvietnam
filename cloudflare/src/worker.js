@@ -7,8 +7,15 @@ const THUA = `Dạ câu này em chưa có thông tin chắc chắn. Anh/chị ${
 const CO_SO = `Dạ ô chat này không lưu số điện thoại. Anh/chị ${LIEN_HE} giúp em để được tư vấn và hẹn lịch nhé.`;
 
 const HANG_BC = `Dạ em chưa có thông tin về thương hiệu của dòng Phim Ceramic truyền thống. Anh/chị ${LIEN_HE} để được tư vấn chính xác nhé.`;
-// Khách hỏi BC có phải của Hüper Optik không: trả lời cố định, tránh AI nói "có".
-const hoiHangBC = (khach) => /(?<!\p{L})bc(?!\p{L})|black ceramic|ceramic truyền thống/iu.test(khach) && /h[uüừư]+per|thương hiệu|hãng|xuất xứ|nước nào/iu.test(khach.split("\n").pop());
+const GIOI_THIEU_BC = `Dạ BC (Black Ceramic) là dòng Phim Ceramic truyền thống: phim gốm tông đen cho ô tô, cản nhiệt hồng ngoại, chặn hơn 99% tia UV, không cản sóng điện thoại hay GPS. Có loại sáng cho kính lái và loại tối cho kính sườn, kính hậu, kính nóc.
+Anh/chị xem trang "Phim Ceramic truyền thống" trong mục Phim ô tô. Cần giá và thông số từng mã thì ${LIEN_HE} giúp em nhé.`;
+// Khách nhắc BC thì trả lời cố định, tránh AI báo nhầm giá hay thương hiệu.
+const BC = /(?<!\p{L})bc(?!\p{L})|black ceramic|ceramic truyền thống/iu;
+function traLoiBC(khach) {
+  const cuoi = khach.split("\n").pop();
+  if (BC.test(khach) && /h[uüừư]+per|thương hiệu|hãng|xuất xứ|nước nào/iu.test(cuoi)) return HANG_BC;
+  return BC.test(cuoi) ? GIOI_THIEU_BC : undefined;
+}
 
 const LUAT = `Bạn là trợ lý tư vấn phim cách nhiệt trên website Hüper Optik Việt Nam. Trả lời bằng tiếng Việt, xưng "em", gọi khách là "anh/chị".
 Quy tắc:
@@ -79,7 +86,8 @@ const taiDuLieu = (env) => (duLieu ??= env.ASSETS.fetch("https://assets.local/tu
 
 async function traLoi(env, d, hoi) {
   const khach = hoi.filter((x) => x.v === "k").map((x) => x.t).join("\n");
-  if (hoiHangBC(khach)) return HANG_BC;
+  const bc = traLoiBC(khach);
+  if (bc) return bc;
   const messages = [{ role: "system", content: LUAT + d.chu }, ...hoi.map((x) => ({ role: x.v === "k" ? "user" : "assistant", content: x.t }))];
   for (const model of MODELS) {
     let hen;
