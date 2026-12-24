@@ -184,3 +184,6 @@ body{padding-bottom:52px}.float{left:0;right:0;bottom:0;gap:0;grid-template-colu
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .toi .btn{color:#fff}
+.luoi2>.sp:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:min(100%,47.2%)}
+.tien th,.tien td{white-space:nowrap}
+@media(max-width:760px){.luoi2>.sp:last-child:nth-child(odd){width:100%}}

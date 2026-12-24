@@ -35,7 +35,6 @@ const NHA = "/chuyen-muc/phim-cach-nhiet-nha-kinh/";
 const CATS = [
   { id: 77, path: OTO + "x3-ceramics/", name: "X3 Ceramics", intro: 618, img: "sp-ceramic", color: "#7fd321", group: "oto" },
   { id: 78, path: OTO + "phim-cach-nhiet-dong-phim-kim-loai/", name: "Dòng phim kim loại", sub: "Select Film Series", intro: 617, img: "sp-kim-loai", color: "#ff8a00", group: "oto" },
-  { id: 79, path: OTO + "phimtruyenthong/", name: "Dòng phim truyền thống", sub: "Tradition Ceramic", intro: 616, img: "sp-truyen-thong", color: "#35c3ff", group: "oto" },
   { id: 80, path: NHA + "phim-toa-nha-thuong-mai/", name: "Phim cho Tòa nhà thương mại", short: "Tòa nhà thương mại", intro: 615, img: "sp-toa-nha", color: "#12a5a8", group: "nha" },
   { id: 81, path: NHA + "phim-cho-can-ho/", name: "Phim cho Nhà kính", intro: 614, img: "sp-nha-kinh", color: "#ffc400", group: "nha" },
   { id: 82, path: NHA + "phim-an-toan/", name: "Phim An toàn", intro: 613, img: "sp-an-toan", color: "#e8503a", group: "nha" },
@@ -52,7 +51,7 @@ function specs(id) {
 }
 const SPEC = {};
 for (const s of specs(618)) SPEC["C" + s.name.match(/\d+$/)[0]] = s;
-for (const id of [617, 616]) for (const s of specs(id)) SPEC[s.name] = s;
+for (const s of specs(617)) SPEC[s.name] = s;
 
 // ---------- Nội dung bài viết ----------
 function clean(html) {
@@ -194,7 +193,7 @@ for (const [id, g, name, img] of groups) {
   const p = post(id);
   const ps = [...p.content.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])).filter((t) => t.length > 60);
   const body = `${split("Hüper Optik", name, img, `<h2>Hiệu suất Bền bỉ và Phi thường</h2>${[...new Set(ps)].map((t) => `<p>${esc(t)}</p>`).join("")}`, btn(BAO_GIA, "Nhận báo giá", "to"))}
-<section class="w"><h2>Các dòng phim</h2><div class="luoi3">${CATS.filter((c) => c.group === g).map(catCard).join("")}</div></section>${cta}`;
+<section class="w"><h2>Các dòng phim</h2><div class="luoi${g === "oto" ? 2 : 3}">${CATS.filter((c) => c.group === g).map(catCard).join("")}</div></section>${cta}`;
   page({ path: p.path, title: p.seoTitle, desc: p.seoDesc || cut(ps[0], 155), body, lastmod: p.modified });
   // trang danh mục cha của WordPress có cùng nội dung
   const catPath = g === "oto" ? OTO : NHA;
@@ -229,7 +228,7 @@ for (const p of posts) {
     path: decodeURI(p.path), active: back[0], title: p.seoTitle, desc: p.seoDesc || cut(text(p.content), 155), image: p.image || undefined, lastmod: p.modified, type: "article",
     body: film
       ? `<section class="w dau"><nav class="vt2"><a href="${back[0]}">${back[1]}</a></nav><h1>${esc(p.title)}</h1><div class="phims">${filmBlock(p)}</div>${p.image ? `<img class="anhphim" src="${p.image}" alt="${esc(p.title)}" loading="lazy">` : ""}</section>${cta}`
-      : `<article class="w dau hep2"><nav class="vt2"><a href="${back[0]}">${back[1]}</a></nav><h1>${esc(p.title)}</h1><time datetime="${p.date}">${p.date.split("-").reverse().join("/")}</time><div class="bv">${p.path === BAO_GIA ? clean(p.content.replace(/-280x280/g, "")) : clean(p.content)}</div></article><section class="w"><h2>Bài viết khác</h2><div class="luoi3 ke">${same.map(newsCard).join("")}</div></section>${cta}`,
+      : `<article class="w dau hep2"><nav class="vt2"><a href="${back[0]}">${back[1]}</a></nav><h1>${esc(p.title)}</h1><time datetime="${p.date}">${p.date.split("-").reverse().join("/")}</time><div class="bv${p.path === BAO_GIA ? " tien" : ""}">${p.path === BAO_GIA ? clean(p.content.replace(/-280x280/g, "")) : clean(p.content)}</div></article><section class="w"><h2>Bài viết khác</h2><div class="luoi3 ke">${same.map(newsCard).join("")}</div></section>${cta}`,
   });
 }
 
@@ -260,6 +259,8 @@ const redirects = [
   ["/trang-chu/", "/"], ["/shop/", "/phim-cach-nhiet-o-to/"], ["/cart/", "/"], ["/checkout/", "/"], ["/my-account/", "/"],
   ["/blog/", "/chuyen-muc/tin-tuc/"], ["/sitemap_index.xml", "/sitemap.xml"],
   [OTO + "nano-ceramic/", CATS[0].path], [NHA + "phim-cho-nha-kinh/", CATS[4].path],
+  // Phim CSD hãng đã ngừng sản xuất
+  [OTO + "phimtruyenthong/", "/phim-cach-nhiet-o-to/"], ["/phim-cach-nhiet-truyen-thong/", "/phim-cach-nhiet-o-to/"],
   ...PLACEHOLDER.map((p) => [p.path, CATS.find((c) => p.cats.includes(c.id)).path]),
 ];
 writeFileSync(join(root, "dist/_redirects"), redirects.map(([a, b]) => `${a} ${b} 301`).join("\n") + "\n");
