@@ -5,6 +5,7 @@ Chạy trên Cloudflare Workers (static assets) như autospavietnam.com.
 
 - `data/noi-dung.json`: trang, sản phẩm và bài viết; `data/dai-ly.json`: danh sách đại lý
 - `static/`: ảnh, font, `site.css`, `site.js`
+- `static/bao-gia.js`, `static/bao-gia.css`: bảng "Tự tạo báo giá" hiện trước trang chủ. Giá (đã gồm VAT), mã phim và danh sách xe nằm ở đầu `bao-gia.js`, chép từ mục Hüper Optik trên autospavietnam.com, bỏ các mã BC. Không lưu thông tin khách.
 - `build.mjs`: dựng `dist/`, không cần cài thư viện
 
 ```bash

@@ -89,7 +89,7 @@ const menu = [
 ];
 
 const pages = []; // { path, lastmod }
-function page({ path, title, desc = "", image = "/wp-content/uploads/2021/11/HO-visual-6.png", body, active = path, lastmod, index = true, type = "website" }) {
+function page({ path, title, desc = "", image = "/wp-content/uploads/2021/11/HO-visual-6.png", body, active = path, lastmod, index = true, type = "website", head = "", truoc = "", js = "" }) {
   const isActive = (href) => (href === active ? ' class="on" aria-current="page"' : "");
   const html = `<!DOCTYPE html>
 <html lang="vi">
@@ -103,11 +103,11 @@ ${desc ? `<meta name="description" content="${esc(desc)}">\n` : ""}${index ? `<l
 <meta name="theme-color" content="#82bc00">
 <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/b-vietnamese-300.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/site.css">${head}
 <script>if(location.hostname==="huperoptik.com.vn"){var g=document.createElement("script");g.async=1;g.src="https://www.googletagmanager.com/gtag/js?id=G-RHNFFWRFSS";document.head.append(g);window.dataLayer=[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-RHNFFWRFSS")}</script>
 </head>
 <body>
-<a class="skip" href="#main">Tới nội dung</a>
+${truoc}<a class="skip" href="#main">Tới nội dung</a>
 <div class="top"><div class="w"><a href="mailto:${EMAIL}">${ic.mail}${EMAIL}</a><a href="${TEL}">${ic.phone}${HOTLINE}</a></div></div>
 <header class="head"><div class="hw">
 <a class="logo" href="/" aria-label="Hüper Optik Việt Nam">${wordmark}</a>
@@ -121,7 +121,7 @@ ${body}
 <footer><div class="f1"><div class="w"><a href="/phim-cach-nhiet-o-to/">Phim cách nhiệt ô tô</a><a href="/phim-cach-nhiet-nha-kinh/">Phim cách nhiệt nhà kính</a><a href="/chuyen-muc/tin-tuc/">Blog</a><a href="/store/">Đại lý</a><a href="${BAO_HANH}">Bảo hành</a><a href="/lien-he/">Liên hệ</a></div></div>
 <div class="f2"><div class="w"><b>Công ty TNHH Green View Việt Nam</b><br>Địa chỉ: Lô B9,11,13/D7 Khu ĐTM Cầu Giấy - Dịch Vọng - Cầu Giấy – Hà Nội<br>Mã số thuế: 0106010664</div></div></footer>
 <div class="float"><a href="${MESSENGER}" aria-label="Nhắn Messenger" style="background:#1877f2">${ic.mess}</a><a href="${ZALO}" aria-label="Nhắn Zalo" style="background:#0068ff"><b>Zalo</b></a><a href="${TEL}" aria-label="Gọi ${HOTLINE}" style="background:#5fa800">${ic.phone}</a></div>
-<script src="/site.js" defer></script>
+<script src="/site.js" defer></script>${js}
 </body>
 </html>
 `;
@@ -172,9 +172,42 @@ const FEAT = [
 ];
 const home = post(310);
 const news = posts.filter((p) => p.cats.includes(1)).sort((a, b) => b.date.localeCompare(a.date));
+// Bảng tự tạo báo giá hiện trước trang chủ, mỗi lượt ghé web một lần (static/bao-gia.js).
+// Mặc định ẩn, nên không có JavaScript vẫn xem được trang chủ.
+const tuVan = `<div id="tu-van" role="dialog" aria-modal="true" aria-labelledby="tv-ten" hidden>
+<div class="dau-tv"><div>${wordmark}<button class="vao" type="button">Vào trang chủ</button></div></div>
+<div class="khung"><h1 id="tv-ten">Tự tạo báo giá <span>Hüper Optik</span></h1>
+<p class="dan-tv">Chọn xe, kính nóc và mã phim cho từng vị trí kính. Web tự tính giá đã gồm VAT, tạo báo giá để anh/chị gửi về email hoặc Zalo lưu lại.</p>
+<div class="luoi"><div class="hop">
+<h2><em>1</em>Xe của bạn</h2>
+<div class="xe"><label><span>Hãng xe</span><select id="tv-hang"><option value="">Chọn hãng</option></select></label><label><span>Dòng xe</span><select id="tv-xe"><option value="">Chọn dòng xe</option></select></label></div>
+<label><span>Kiểu thân xe (tính số kính sườn)</span><select id="tv-than"></select></label>
+<p class="luu-y" hidden></p>
+<h2><em>2</em>Kính nóc</h2><select id="tv-noc" aria-label="Kính nóc"></select>
+<h2><em>3</em>Mã phim cho từng vị trí</h2>
+<div class="cac-hang"><div class="kinh ten"><span class="vi">Vị trí</span><span>Mã phim</span><span class="dg">Đơn giá</span><span class="sl">Số lượng</span></div></div>
+</div><div class="hop ket">
+<h2>Bảng tính báo giá</h2><p class="tom"></p>
+<table class="bang"><tbody></tbody><tfoot><tr><td>Tổng cộng</td><td class="tong" aria-live="polite"></td></tr></tfoot></table>
+<p class="nho">Giá đã gồm phim, công lắp đặt và VAT. Bảo hành điện tử 10 năm của Hüper Optik.</p>
+<div class="khach-tv"><input name="ten" placeholder="Họ tên" aria-label="Họ tên" autocomplete="name" maxlength="120"><input name="sdt" placeholder="Số điện thoại" aria-label="Số điện thoại" type="tel" autocomplete="tel" maxlength="20"><input name="email" placeholder="Email (không bắt buộc)" aria-label="Email, không bắt buộc" type="email" autocomplete="email" maxlength="150"></div>
+<button class="tao" type="button">Tạo báo giá, gửi email hoặc Zalo</button><button class="vao" type="button">Vào trang chủ →</button>
+<p class="nho nhac">Chọn hãng và dòng xe để web tính đúng số kính sườn. Nếu không có xe trong danh sách, hãy chọn kiểu thân xe.</p>
+<div class="lien"><a href="${TEL}">Gọi ${HOTLINE}</a><a href="${ZALO}" target="_blank" rel="noopener">Nhắn Zalo</a></div>
+</div></div></div></div>
+<script>try{if(!sessionStorage.ho_vao&&location.hash.length<2)document.getElementById("tu-van").hidden=false}catch(e){}</script>
+<dialog id="to-bao-gia" aria-labelledby="to-ten"><button class="dong" type="button" aria-label="Đóng">✕</button>
+<div class="dau-to"><div><h2 id="to-ten">Hüper Optik · Báo giá</h2><p>huperoptik.com.vn · ${HOTLINE}</p></div><p class="so"></p></div>
+<div class="khach"></div>
+<table><thead><tr><th>Hạng mục</th><th>Tấm</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody></tbody></table>
+<div class="hang-tong"><span>Tổng cộng</span><span class="tong"></span></div><div class="ghi"></div>
+<div class="nut"><button class="thu" type="button">Gửi về email</button><a class="zalo" href="${ZALO}" target="_blank" rel="noopener">Gửi qua Zalo</a><button class="chep" type="button">Sao chép</button></div>
+<p class="tin" role="status"></p><textarea readonly hidden aria-label="Nội dung báo giá"></textarea></dialog>
+`;
 page({
+  head: '<link rel="stylesheet" href="/bao-gia.css">', truoc: tuVan, js: '<script src="/bao-gia.js" defer></script>',
   path: "/", title: home.seoTitle, desc: home.seoDesc, lastmod: home.modified,
-  body: `<section class="hero"><div class="w"><h1 aria-label="Hüper Optik – Phim cách nhiệt">${wordmark}<span>Phim cách nhiệt</span></h1><div class="hang">${btn(BAO_GIA, "Nhận báo giá", "to")}${btn("/store/", "Hệ thống đại lý", "to")}</div></div></section>
+  body: `<section class="hero"><div class="w"><h1 aria-label="Hüper Optik – Phim cách nhiệt">${wordmark}<span>Phim cách nhiệt</span></h1><div class="hang">${btn(BAO_GIA, "Nhận báo giá", "to")}${btn("/store/", "Hệ thống đại lý", "to")}</div><button class="tv-lai" type="button" hidden>← Quay lại tính giá theo xe</button></div></section>
 <section class="w gt"><h2>Hüper Optik™ Touch of Life</h2><p class="dan">Phim cách nhiệt Hüper Optik Ceramic Series được sản xuất bởi công nghệ men gốm đa lớp, với vật liệu siêu cứng Titanium Nitride (TiN), không sử dụng kim loại và không nhuộm màu. Mang đến cho người tiêu dùng một sản phẩm siêu bền trong điều kiện thời tiết khắc nghiệt nhất.</p>
 <div class="luoi3">${FEAT.map(([t, d, i]) => `<div>${hex(i)}<h3>${t}</h3><p>${d}</p></div>`).join("")}</div></section>
 <section class="toi"><div class="w hai"><div><h2>Những điểm đột phá của Ceramic</h2><img src="/img/lon.jpg" alt="Kỹ thuật viên Hüper Optik dán phim cách nhiệt cho xe" loading="lazy" width="900" height="900"></div><div><p>Hüper Optik Ceramic Series là dòng phim cách nhiệt hàng đầu của chúng tôi. Đây là thương hiệu được người tiêu dùng ưa chuộng nhất bởi công nghệ cách nhiệt, chống nắng đến từ Đức. Các dòng phim Ceramic được sản xuất bằng Titanium Nitride (TiN) đa lớp. Dòng phim này đã được cấp bằng sáng chế của Hoa Kỳ * cho cấu trúc phim đa lớp sáng tạo.</p>${btn(CATS[0].path, "Xem thêm")}<img src="/img/nho.jpg" alt="Xe đã dán phim cách nhiệt Hüper Optik" loading="lazy" width="700" height="700"><p class="rhino"><b>Black Rhino</b>Kín đáo sang trọng – Cản nhiệt hiệu quả – Tầm nhìn khác biệt</p></div></div></section>
