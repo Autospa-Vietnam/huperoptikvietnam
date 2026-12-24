@@ -8,6 +8,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const read = (f) => readFileSync(join(root, "data", f), "utf8");
 const DOMAIN = "https://huperoptik.com.vn";
 const all = JSON.parse(read("noi-dung.json"));
+const BC = JSON.parse(read("black-ceramic.json"));
 const dealers = JSON.parse(read("dai-ly.json"));
 const wordmark = read("wordmark.svg").replace(/^[\s\S]*?<svg/, "<svg");
 const rhino = read("rhino.svg").replace(/^[\s\S]*?<svg/, "<svg");
@@ -35,6 +36,8 @@ const NHA = "/chuyen-muc/phim-cach-nhiet-nha-kinh/";
 const CATS = [
   { id: 77, path: OTO + "x3-ceramics/", name: "X3 Ceramics", intro: 618, img: "sp-ceramic", color: "#7fd321", group: "oto" },
   { id: 78, path: OTO + "phim-cach-nhiet-dong-phim-kim-loai/", name: "Dòng phim kim loại", sub: "Select Film Series", intro: 617, img: "sp-kim-loai", color: "#ff8a00", group: "oto" },
+  // Dữ liệu lấy từ autospavietnam.com, không có bài WordPress tương ứng
+  { id: "bc", path: OTO + "black-ceramic/", name: "Black Ceramic", teaser: BC.tomTat, img: "sp-black-ceramic", color: "#3a3f42", group: "oto" },
   { id: 80, path: NHA + "phim-toa-nha-thuong-mai/", name: "Phim cho Tòa nhà thương mại", short: "Tòa nhà thương mại", intro: 615, img: "sp-toa-nha", color: "#12a5a8", group: "nha" },
   { id: 81, path: NHA + "phim-cho-can-ho/", name: "Phim cho Nhà kính", intro: 614, img: "sp-nha-kinh", color: "#ffc400", group: "nha" },
   { id: 82, path: NHA + "phim-an-toan/", name: "Phim An toàn", intro: 613, img: "sp-an-toan", color: "#e8503a", group: "nha" },
@@ -140,7 +143,7 @@ const firstPara = (id) => {
 };
 const teaser = (id) => cut(firstPara(id).replace(/[^.]*:$/, "").trim(), 190);
 const strengths = (id) => clean(post(id).content.match(/<ul[\s\S]*?<\/ul>/)?.[0] ?? "");
-const catCard = (c) => `<article class="sp"><a href="${c.path}" aria-label="${c.name}">${mosaic(c)}</a><h3><a href="${c.path}">${c.short ?? c.name}</a></h3><p>${esc(teaser(c.intro))}</p>${btn(c.path, "Xem thêm")}</article>`;
+const catCard = (c) => `<article class="sp"><a href="${c.path}" aria-label="${c.name}">${mosaic(c)}</a><h3><a href="${c.path}">${c.short ?? c.name}</a></h3><p>${esc(c.teaser ?? teaser(c.intro))}</p>${btn(c.path, "Xem thêm")}</article>`;
 const newsCard = (p) => `<article class="bai"><a class="anh" href="${p.path}"${p.image ? ` style="background-image:url('${p.image}')"` : ""} aria-label="${esc(p.title)}">${p.image ? "" : '<img src="/img/te-giac.svg" alt="" loading="lazy">'}</a><time datetime="${p.date}">${p.date.split("-").reverse().join("/")}</time><h3><a href="${p.path}">${esc(p.title)}</a></h3><p>${esc(cut(text(p.content), 150))}</p></article>`;
 const cta = `<section class="toi cta"><div class="w"><h2>Bảo vệ xe và ngôi nhà của bạn ngay hôm nay!</h2><p>Hotline <a href="${TEL}">${HOTLINE}</a> · Email <a href="mailto:${EMAIL}">${EMAIL}</a></p><div class="hang">${btn(TEL, "Gọi tư vấn")}${btn(ZALO, "Nhắn Zalo")}${btn("/store/", "Tìm đại lý")}</div><div class="mxh"><a href="${FACEBOOK}" aria-label="Facebook">${ic.fb}</a><a href="${MESSENGER}" aria-label="Messenger">${ic.mess}</a></div></div></section>`;
 const split = (kicker, title, img, desc, buttons) => `<section class="doi"><div class="trai" style="background-image:url(${img})"><div><small>${kicker}</small><h1>${title}</h1>${buttons}</div></div><div class="phai"><div>${desc}</div></div></section>`;
@@ -153,6 +156,12 @@ function filmBlock(p) {
   return `<article class="phim" id="${code.toLowerCase()}"><div class="mota"><h2><a href="${p.path}">${/^C\d/.test(code) ? "Ceramic " + code.slice(1) : "Select " + code}</a></h2><h3>${esc(p.title)}</h3>${clean(p.content).replace(/<(p|div)>\s*<img[^>]*>\s*<\/\1>/g, "")}${btn(BAO_GIA, "Nhận báo giá", "to")}</div>
 <div class="so"><div class="vong" style="--p:${n(s.tser)}"><b>${n(s.tser)}%</b></div><p class="vt">Tổng năng lượng mặt trời loại bỏ (TSER)</p>${bar("Cản tia UV", 99, s.uv.replace(/\s/g, "") + "%")}${bar("Truyền sáng (VLT)", n(s.vlt), n(s.vlt) + "%")}${bar("Phản xạ ngoài (VLR)", n(s.vlr), n(s.vlr) + "%")}</div></article>`;
 }
+
+const bcBlock = (f) => {
+  const bar = (label, v, shown) => `<div class="tt"><span>${label}</span><div><i style="width:${v}%">${v > 22 ? shown : ""}</i>${v > 22 ? "" : `<b>${shown}</b>`}</div></div>`;
+  return `<article class="phim" id="${f.ma.toLowerCase()}"><div class="mota"><h2>${f.ma.replace("BC", "BC ")}</h2><h3>${esc(f.tieuDe)}</h3><p>${esc(f.moTa)}</p>${btn(BAO_GIA, "Nhận báo giá", "to")}</div>
+<div class="so"><div class="vong" style="--p:${f.tser}"><b>${f.tser}%</b></div><p class="vt">Tổng năng lượng mặt trời loại bỏ (TSER)</p>${bar("Cản tia UV", 99, ">99%")}${bar("Cản hồng ngoại (IR)", f.ir, f.ir + "%")}${bar("Truyền sáng (VLT)", f.vlt, f.vlt + "%")}${f.vlr ? bar("Phản xạ ngoài (VLR)", f.vlr, f.vlr + "%") : ""}</div></article>`;
+};
 
 // ---------- Dựng trang ----------
 rmSync(join(root, "dist"), { recursive: true, force: true });
@@ -193,12 +202,12 @@ for (const [id, g, name, img] of groups) {
   const p = post(id);
   const ps = [...p.content.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])).filter((t) => t.length > 60);
   const body = `${split("Hüper Optik", name, img, `<h2>Hiệu suất Bền bỉ và Phi thường</h2>${[...new Set(ps)].map((t) => `<p>${esc(t)}</p>`).join("")}`, btn(BAO_GIA, "Nhận báo giá", "to"))}
-<section class="w"><h2>Các dòng phim</h2><div class="luoi${g === "oto" ? 2 : 3}">${CATS.filter((c) => c.group === g).map(catCard).join("")}</div></section>${cta}`;
+<section class="w"><h2>Các dòng phim</h2><div class="luoi3">${CATS.filter((c) => c.group === g).map(catCard).join("")}</div></section>${cta}`;
   page({ path: p.path, title: p.seoTitle, desc: p.seoDesc || cut(ps[0], 155), body, lastmod: p.modified });
   // trang danh mục cha của WordPress có cùng nội dung
   const catPath = g === "oto" ? OTO : NHA;
   const list = posts.filter((x) => x.cats.includes(g === "oto" ? 75 : 76) || x.cats.some((c) => CATS.some((k) => k.id === c && k.group === g)));
-  page({ path: catPath, active: p.path, title: `${name} - Huper Optik Việt Nam`, desc: cut(ps[0], 155), lastmod: p.modified, body: `<section class="w dau"><h1>${name}</h1><div class="luoi3 ke">${list.map(newsCard).join("")}</div></section>${cta}` });
+  page({ path: catPath, active: p.path, title: `${name} - Huper Optik Việt Nam`, desc: cut(ps[0], 155), lastmod: p.modified, body: `<section class="w dau"><h1>${name}</h1><div class="luoi3 ke">${list.map(newsCard).join("")}</div></section>${g === "oto" ? `<section class="w"><h2>Các dòng phim</h2><div class="luoi3">${CATS.filter((c) => c.group === g).map(catCard).join("")}</div></section>` : ""}${cta}` });
 }
 {
   const p = post(405);
@@ -206,7 +215,7 @@ for (const [id, g, name, img] of groups) {
 }
 
 // Từng dòng phim
-for (const c of CATS) {
+for (const c of CATS.filter((c) => c.intro)) {
   const intro = post(c.intro);
   const films = FILM_IDS.map(post).filter((p) => p.cats.includes(c.id));
   const others = posts.filter((p) => p.cats.includes(c.id) && !films.includes(p) && p.id !== c.intro);
@@ -215,6 +224,20 @@ for (const c of CATS) {
     body: `${split(c.sub ?? "Hüper Optik", c.short ?? c.name, `/img/${c.img}.jpg`, `<p>${esc(firstPara(c.intro))}</p>${films.length ? strengths(c.intro) : ""}${btn(intro.path, "Đọc bài giới thiệu")}`, btn(BAO_GIA, "Nhận báo giá", "to"))}
 ${films.length ? `<section class="w phims">${films.map(filmBlock).join("")}<p class="chu">Thông số theo bảng kỹ thuật của Hüper Optik, tính cho kính một lớp, trong suốt 1/8" (3mm) theo hướng dẫn của NFRC.</p></section>` : `<section class="w bv hep2">${clean(intro.content)}</section>`}
 ${others.length ? `<section class="w"><h2>Tìm hiểu thêm</h2><div class="luoi3 ke">${others.map(newsCard).join("")}</div></section>` : ""}${cta}`,
+  });
+}
+
+// Black Ceramic
+{
+  const c = CATS.find((c) => c.id === "bc");
+  const anh = [["bc-explorer", "Ford Explorer đã dán gói phim Black Ceramic"], ["bc-thi-cong", "Kỹ thuật viên dán gói phim Black Ceramic cho Ford Explorer"], ["bc-vf3", "VinFast VF 3 dán phim BC50"]];
+  page({
+    path: c.path, title: "Gói phim cách nhiệt Black Ceramic - Huper Optik Việt Nam", desc: cut(BC.tomTat, 155), image: "/img/bai/bc-explorer.jpg", lastmod: BC.capNhat,
+    body: `${split("Hüper Optik", c.name, `/img/${c.img}.jpg`, `<p>${esc(BC.gioiThieu)}</p><ul>${BC.uuDiem.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`, btn(BAO_GIA, "Nhận báo giá", "to"))}
+<section class="w bv hep2" id="goi"><h2>Chọn gói Black Ceramic</h2><div class="bang tien"><table><thead><tr><th>Gói phim</th><th>Kính lái</th><th>Kính sườn trước</th><th>Kính sườn sau</th><th>Kính hậu</th><th>Thành tiền</th></tr></thead><tbody>${BC.goi.map((g) => `<tr><td>${g.ten}</td>${g.ma.map((m) => `<td>${m}</td>`).join("")}<td>${g.gia}</td></tr>`).join("")}</tbody></table></div>
+<ul>${BC.goi.map((g) => `<li><b>${g.ten}:</b> ${esc(g.moTa)}</li>`).join("")}</ul><p class="chu">Giá (VND) tính cho xe sedan tiêu chuẩn 1 kính lái, 4 kính sườn, 1 kính hậu, đã gồm công lắp đặt và chưa gồm VAT. Các dòng xe khác hoặc xe có cửa sổ trời sẽ tính thêm. Xem giá từng vị trí kính tại <a href="${BAO_GIA}">bảng báo giá</a>.</p></section>
+<section class="w phims">${BC.phim.map(bcBlock).join("")}<p class="chu">Thông số theo công bố của dòng Black Ceramic. VLT là độ truyền sáng, TSER là tổng năng lượng mặt trời loại bỏ.</p></section>
+<section class="w"><h2>Xe đã dán Black Ceramic</h2><div class="luoi3">${anh.map(([f, t]) => `<figure><img src="/img/bai/${f}.jpg" alt="${t}" loading="lazy" width="900" height="675"><figcaption>${t}</figcaption></figure>`).join("")}</div></section>${cta}`,
   });
 }
 
@@ -251,14 +274,14 @@ page({
 page({ path: "/404", title: "Không tìm thấy trang - Huper Optik Việt Nam", index: false, body: `<section class="w dau giua"><h1>Không tìm thấy trang</h1><p>Trang bạn tìm không còn hoặc đã đổi địa chỉ.</p>${btn("/", "Về trang chủ")}</section>` });
 
 // Tìm kiếm, sitemap, chuyển hướng
-const idx = [...CATS.map((c) => [c.name + (c.sub ? " – " + c.sub : ""), c.path, ""]), ...posts.map((p) => [p.title, p.path, cut(text(p.content), 400)])];
+const idx = [...CATS.map((c) => [c.name + (c.sub ? " – " + c.sub : ""), c.path, c.teaser ?? ""]), ...BC.phim.map((f) => [`${f.ma} – Black Ceramic`, `${CATS.find((c) => c.id === "bc").path}#${f.ma.toLowerCase()}`, f.moTa]), ...posts.map((p) => [p.title, p.path, cut(text(p.content), 400)])];
 writeFileSync(join(root, "dist/tim-kiem.json"), JSON.stringify(idx));
 writeFileSync(join(root, "dist/sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `<url><loc>${DOMAIN}${encodeURI(p.path)}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
 writeFileSync(join(root, "dist/robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${DOMAIN}/sitemap.xml\n`);
 const redirects = [
   ["/trang-chu/", "/"], ["/shop/", "/phim-cach-nhiet-o-to/"], ["/cart/", "/"], ["/checkout/", "/"], ["/my-account/", "/"],
   ["/blog/", "/chuyen-muc/tin-tuc/"], ["/sitemap_index.xml", "/sitemap.xml"],
-  [OTO + "nano-ceramic/", CATS[0].path], [NHA + "phim-cho-nha-kinh/", CATS[4].path],
+  [OTO + "nano-ceramic/", CATS[0].path], [NHA + "phim-cho-nha-kinh/", CATS.find((c) => c.id === 82).path],
   // Phim CSD hãng đã ngừng sản xuất
   [OTO + "phimtruyenthong/", "/phim-cach-nhiet-o-to/"], ["/phim-cach-nhiet-truyen-thong/", "/phim-cach-nhiet-o-to/"],
   ...PLACEHOLDER.map((p) => [p.path, CATS.find((c) => p.cats.includes(c.id)).path]),
