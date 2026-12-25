@@ -21,7 +21,7 @@ const FACEBOOK = "https://www.facebook.com/huperoptikvn";
 const EMAIL = "huperoptikvietnam@gmail.com";
 const BAO_GIA = "/bao-gia-phim-cach-nhiet-huper-optik/";
 const XAY_DUNG = BAO_GIA + "#xay-dung";
-const BAO_HANH = "https://baohanh.huperoptik.com.vn/";
+const BAO_HANH = "/bao-hanh"; // Worker riêng huperoptik-bao-hanh, gắn bằng route huperoptik.com.vn/bao-hanh*. Không tạo trang hay chuyển hướng nào bắt đầu bằng /bao-hanh.
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const text = (h) => h.replace(/<(style|script)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&#8211;/g, "–").replace(/&#822[01];/g, '"').replace(/&#8230;/g, "…").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
