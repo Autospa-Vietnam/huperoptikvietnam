@@ -9,7 +9,7 @@ const CO_SO = `Dạ ô chat này không lưu số điện thoại. Anh/chị ${L
 const HANG_BC = `Dạ em chưa có thông tin về thương hiệu của dòng Phim Ceramic truyền thống. Anh/chị ${LIEN_HE} để được tư vấn chính xác nhé.`;
 const GIOI_THIEU_BC = `Dạ BC (Black Ceramic) là dòng sản phẩm truyền thống với công nghệ Ceramic Nhôm Nitride: phim tông đen cho ô tô, cản nhiệt hồng ngoại, chặn hơn 99% tia UV, không cản sóng điện thoại hay GPS. Có loại sáng cho kính lái và loại tối cho kính sườn, kính hậu, kính nóc.
 Anh/chị xem trang "Phim Ceramic truyền thống" trong mục Phim ô tô. Cần giá và thông số từng mã thì ${LIEN_HE} giúp em nhé.`;
-const BC50 = "BC50 rất hợp cho kính lái: cản tia hồng ngoại (IRR) lên đến 96%, tổng năng lượng mặt trời loại bỏ lên đến 60%.";
+const BC50 = "BC50 rất hợp cho kính lái: cản tia hồng ngoại (IRR) lên đến 96%, tổng năng lượng mặt trời loại bỏ 57% (lên đến 60%).";
 // Nội dung so sánh do chủ web cung cấp ngày 25/12/2026.
 const SO_SANH = `Dạ hai dòng khác nhau như sau ạ:
 - Công nghệ: dòng C (X3 Ceramics) là Ceramic đa lớp với Titanium Nitride. BC (Black Ceramic) là dòng truyền thống với Ceramic Nhôm Nitride.
