@@ -65,7 +65,7 @@ export const XE = {
  "Haval": "Jolion:med|H6:sm",
  "Wuling": "Mini EV:mini|Bingo:mini",
  "Lexus": "IS:med|ES:med|LS:sx|UX:med|NX:sm|RX:sm|GX:sx|LX:sx|LM 350:mpv|LM 500h:mpv",
- "Mercedes-Benz": "C-Class:med|E-Class:med|S-Class:sx|Maybach S-Class:sx|EQS:sx|GLA:med|GLB:sm|GLC:sm|GLE:sl|GLS:sx|Maybach GLS:slx|G-Class:sx|A-Class:med|V-Class:mpv|AMG GT:sc",
+ "Mercedes-Benz": "C-Class:med|E-Class:med|S-Class:sx|Maybach S-Class:sx|EQS:sx|GLA:med|GLB:sm|GLC:sm|GLC Coupe:sm|GLE:sl|GLS:sx|Maybach GLS:slx|G-Class:sx|A-Class:med|V-Class:mpv|AMG GT:sc",
  "BMW": "3 Series:med|4 Series:med|5 Series:med|7 Series:sx|i4:med|i7:sx|X1:med|X3:sm|X4:sm|iX3:sm|X5:sl|X6:sl|X7:sx",
  "Audi": "A4:med|A5:med|A6:med|A7:med|A8:sx|e-tron GT:sl|Q2:med|Q3:med|Q5:sm|Q7:sl|Q8:sl",
  "Volvo": "S90:med|XC40:med|XC60:sm|XC90:sl",
