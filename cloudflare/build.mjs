@@ -295,7 +295,8 @@ page({ path: "/chuyen-muc/tin-tuc/", title: "Tin tức - Huper Optik Việt Nam"
 page({ path: "/chuyen-muc/trai-nghiem-thuc-te/", title: "Trải nghiệm thực tế - Huper Optik Việt Nam", desc: "Trải nghiệm thực tế phim cách nhiệt Hüper Optik.", body: `<section class="w dau"><h1>Trải nghiệm thực tế</h1><div class="luoi3 ke">${[post(840), post(866)].map(newsCard).join("")}</div></section>${cta}` });
 
 // Đại lý
-const tinh = [...new Set(dealers.map((d) => d.tinh))];
+// Một đại lý phục vụ nhiều tỉnh thì ghi "tinh" cách nhau bằng dấu phẩy
+const tinh = [...new Set(dealers.flatMap((d) => d.tinh.split(", ")))].sort((a, b) => a.localeCompare(b, "vi"));
 page({
   path: "/store/", title: post(834).seoTitle, desc: "Hệ thống đại lý phim cách nhiệt Hüper Optik trên toàn quốc.", lastmod: post(834).modified,
   body: `<section class="w dau"><h1>Hệ thống đại lý</h1><p class="loc"><label for="tinh">Tỉnh, thành phố</label><select id="tinh"><option value="">Tất cả (${dealers.length} đại lý)</option>${tinh.map((t) => `<option>${esc(t)}</option>`).join("")}</select></p><div class="luoi3 dl">${dealers.map((d) => `<div data-tinh="${esc(d.tinh)}"><small>${esc(d.tinh)}</small><h3>${esc(d.ten)}</h3><p>${esc(d.diaChi)}</p><p>${d.dt.flatMap((x) => x.split("/")).map((x) => `<a href="tel:${x.replace(/\D/g, "")}">${esc(x)}</a>`).join("<br>")}</p><a class="cd" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(d.ten + " " + d.diaChi)}" target="_blank" rel="noopener">Chỉ đường</a></div>`).join("")}</div></section>${cta}`,

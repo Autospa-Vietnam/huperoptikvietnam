@@ -19,5 +19,5 @@ o.addEventListener("input", () => {
   if (!tim.length) kq.textContent = "Không có kết quả.";
 });
 $("#tinh")?.addEventListener("change", (e) => {
-  for (const d of document.querySelectorAll("[data-tinh]")) d.hidden = !!e.target.value && d.dataset.tinh !== e.target.value;
+  for (const d of document.querySelectorAll("[data-tinh]")) d.hidden = !!e.target.value && !d.dataset.tinh.split(", ").includes(e.target.value);
 });
