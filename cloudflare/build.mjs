@@ -20,6 +20,7 @@ const MESSENGER = "https://m.me/huperoptikvn";
 const FACEBOOK = "https://www.facebook.com/huperoptikvn";
 const EMAIL = "huperoptikvietnam@gmail.com";
 const BAO_GIA = "/bao-gia-phim-cach-nhiet-huper-optik/";
+const XAY_DUNG = BAO_GIA + "#xay-dung";
 const BAO_HANH = "https://baohanh.huperoptik.com.vn/";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -92,6 +93,7 @@ const menu = [
   ["/chuyen-muc/trai-nghiem-thuc-te/", "Trải nghiệm thực tế"],
   [BAO_HANH, "Bảo hành"],
   ["/lien-he/", "Liên hệ"],
+  [XAY_DUNG, "Báo giá", null, "nut-gia"],
 ];
 
 const pages = []; // { path, lastmod }
@@ -118,7 +120,7 @@ ${truoc}<a class="skip" href="#main">Tới nội dung</a>
 <header class="head"><div class="hw">
 <a class="logo" href="/" aria-label="Hüper Optik Việt Nam">${wordmark}</a>
 <input type="checkbox" id="mo" class="mo" aria-label="Mở menu"><label for="mo" class="burger" aria-hidden="true"><i></i><i></i><i></i></label>
-<nav><ul>${menu.map(([h, t, sub]) => `<li${sub ? ' class="has"' : ""}><a href="${h}"${isActive(h)}>${t}</a>${sub ? `<ul>${sub.map(([a, b]) => `<li><a href="${a}"${isActive(a)}>${b}</a></li>`).join("")}</ul>` : ""}</li>`).join("")}</ul></nav>
+<nav><ul>${menu.map(([h, t, sub, lop]) => `<li${sub || lop ? ` class="${lop ?? "has"}"` : ""}><a href="${h}"${isActive(h)}>${t}</a>${sub ? `<ul>${sub.map(([a, b]) => `<li><a href="${a}"${isActive(a)}>${b}</a></li>`).join("")}</ul>` : ""}</li>`).join("")}</ul></nav>
 <button class="sb" type="button" aria-label="Tìm kiếm">${ic.search}</button>
 </div><form class="sf" hidden><input type="search" placeholder="Tìm mã phim, bài viết…" aria-label="Tìm kiếm"><div class="sr" aria-live="polite"></div></form></header>
 <main id="main">
@@ -139,6 +141,8 @@ ${body}
 
 // ---------- Khối dùng chung ----------
 const btn = (href, label, cls = "") => `<a class="btn ${cls}" href="${href}">${label}</a>`;
+// Phim nhà kính chưa có giá trên web nên không dẫn vào bảng chọn xe.
+const nutGia = (nhom) => (nhom === "oto" ? btn(XAY_DUNG, "Xây dựng báo giá", "to") : btn(BAO_GIA, "Nhận báo giá", "to"));
 const mosaic = (c) => `<span class="mos" style="--c:${c.color};background-image:url(/img/${c.img}.jpg)">${"<i></i>".repeat(9)}</span>`;
 const firstPara = (id) => {
   const ps = [...post(id).content.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => text(m[1]));
@@ -156,7 +160,7 @@ function filmBlock(p) {
   const s = SPEC[code];
   const n = (v) => parseInt(String(v).replace(/\D/g, ""), 10);
   const bar = (label, v, shown) => `<div class="tt"><span>${label}</span><div><i style="width:${v}%">${v > 22 ? shown : ""}</i>${v > 22 ? "" : `<b>${shown}</b>`}</div></div>`;
-  return `<article class="phim" id="${code.toLowerCase()}"><div class="mota"><h2><a href="${p.path}">${/^C\d/.test(code) ? "Ceramic " + code.slice(1) : "Select " + code}</a></h2><h3>${esc(p.title)}</h3>${clean(p.content).replace(/<(p|div)>\s*<img[^>]*>\s*<\/\1>/g, "")}${btn(BAO_GIA, "Nhận báo giá", "to")}</div>
+  return `<article class="phim" id="${code.toLowerCase()}"><div class="mota"><h2><a href="${p.path}">${/^C\d/.test(code) ? "Ceramic " + code.slice(1) : "Select " + code}</a></h2><h3>${esc(p.title)}</h3>${clean(p.content).replace(/<(p|div)>\s*<img[^>]*>\s*<\/\1>/g, "")}${nutGia("oto")}</div>
 <div class="so"><div class="vong" style="--p:${n(s.tser)}"><b>${n(s.tser)}%</b></div><p class="vt">Tổng năng lượng mặt trời loại bỏ (TSER)</p>${bar("Cản tia UV", 99, s.uv.replace(/\s/g, "") + "%")}${bar("Truyền sáng (VLT)", n(s.vlt), n(s.vlt) + "%")}${bar("Phản xạ ngoài (VLR)", n(s.vlr), n(s.vlr) + "%")}</div></article>`;
 }
 
@@ -178,17 +182,10 @@ const FEAT = [
 ];
 const home = post(310);
 const news = posts.filter((p) => p.cats.includes(1)).sort((a, b) => b.date.localeCompare(a.date));
-// Trang mở đầu (ô hỏi tư vấn và bảng tự tạo báo giá) hiện trước trang chủ, mỗi lượt ghé web một lần (static/bao-gia.js).
+// Trang mở đầu (ô hỏi tư vấn và bảng xây dựng báo giá) hiện trước trang chủ, mỗi lượt ghé web một lần (static/bao-gia.js).
 // Mặc định ẩn, nên không có JavaScript vẫn xem được trang chủ.
-const tuVan = `<div id="tu-van" role="dialog" aria-modal="true" aria-labelledby="hoi-ten" hidden>
-<div class="dau-tv"><div>${wordmark}<button class="vao" type="button">Vào trang chủ</button></div></div>
-<section class="hoi"><div class="khung"><div class="cot"><h1 id="hoi-ten">Bạn muốn tư vấn phim cách nhiệt</h1>
-<p class="dan-hoi">Cứ hỏi tự nhiên như đang nhắn tin, Hüper Optik trả lời bạn ngay.</p>
-<form><textarea rows="1" maxlength="500" placeholder="Nhập câu hỏi của bạn…" aria-label="Câu hỏi của bạn" enterkeyhint="send"></textarea><button class="gui" aria-label="Gửi câu hỏi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
-<div class="goi-y">${["Dán xe sedan giá bao nhiêu?", "Kính lái nên dán mã nào?", "C20 và C05 khác gì nhau?", "Đại lý ở Hà Nội"].map((q) => `<button type="button">${q}</button>`).join("")}<button class="xuong">Tự tính giá theo xe ↓</button></div>
-<div class="cac-luot" aria-live="polite"><div class="dap chao"><span class="te"></span><p class="loi">Chào anh/chị! Em là trợ lý của Hüper Optik. Anh/chị đang đi xe gì, và muốn xe mát hơn hay kín đáo hơn ạ?</p></div></div>
-<p class="mien">Trợ lý AI trả lời theo thông tin và bảng giá trên web. Giá cuối cùng được xác nhận khi xem xe.</p></div></div></section>
-<section class="tinh-gia"><div class="khung"><h2>Tự tạo báo giá</h2>
+// Bảng "Xây dựng báo giá" dùng ở trang mở đầu và trang báo giá.
+const tinhGia = (nut = "") => `<section class="tinh-gia" id="xay-dung"><div class="khung"><h2>Xây dựng báo giá</h2>
 <p class="dan-tv">Chọn xe, kính nóc và mã phim cho từng vị trí kính. Web tự tính giá đã gồm VAT, tạo báo giá để anh/chị gửi về email hoặc Zalo lưu lại.</p>
 <div class="luoi"><div class="hop">
 <h3><em>1</em>Xe của bạn</h3>
@@ -203,23 +200,33 @@ const tuVan = `<div id="tu-van" role="dialog" aria-modal="true" aria-labelledby=
 <table class="bang"><tbody></tbody><tfoot><tr><td>Tổng cộng</td><td class="tong" aria-live="polite"></td></tr></tfoot></table>
 <p class="nho">Giá đã gồm phim, công lắp đặt và VAT. Bảo hành điện tử 10 năm của Hüper Optik.</p>
 <div class="khach-tv"><input name="ten" placeholder="Họ tên" aria-label="Họ tên" autocomplete="name" maxlength="120"><input name="sdt" placeholder="Số điện thoại" aria-label="Số điện thoại" type="tel" autocomplete="tel" maxlength="20"><input name="email" placeholder="Email (không bắt buộc)" aria-label="Email, không bắt buộc" type="email" autocomplete="email" maxlength="150"></div>
-<button class="tao" type="button">Tạo báo giá, gửi email hoặc Zalo</button><button class="vao" type="button">Vào trang chủ →</button>
+<button class="tao" type="button">Tạo báo giá, gửi email hoặc Zalo</button>${nut}
 <p class="nho nhac">Chọn hãng và dòng xe để web tính đúng số kính sườn. Nếu không có xe trong danh sách, hãy chọn kiểu thân xe.</p>
 <div class="lien"><a href="${TEL}">Gọi ${HOTLINE}</a><a href="${ZALO}" target="_blank" rel="noopener">Nhắn Zalo</a></div>
-</div></div></div></section></div>
-<script>try{if(!sessionStorage.ho_vao&&location.hash.length<2)document.getElementById("tu-van").hidden=false}catch(e){}</script>
-<dialog id="to-bao-gia" aria-labelledby="to-ten"><button class="dong" type="button" aria-label="Đóng">✕</button>
+</div></div></div></section>`;
+const toBaoGia = `<dialog id="to-bao-gia" aria-labelledby="to-ten"><button class="dong" type="button" aria-label="Đóng">✕</button>
 <div class="dau-to"><div><h2 id="to-ten">Hüper Optik · Báo giá</h2><p>huperoptik.com.vn · ${HOTLINE}</p></div><p class="so"></p></div>
 <div class="khach"></div>
 <table><thead><tr><th>Hạng mục</th><th>Tấm</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody></tbody></table>
 <div class="hang-tong"><span>Tổng cộng</span><span class="tong"></span></div><div class="ghi"></div>
 <div class="nut"><button class="thu" type="button">Gửi về email</button><a class="zalo" href="${ZALO}" target="_blank" rel="noopener">Gửi qua Zalo</a><button class="chep" type="button">Sao chép</button></div>
-<p class="tin" role="status"></p><textarea readonly hidden aria-label="Nội dung báo giá"></textarea></dialog>
+<p class="tin" role="status"></p><textarea readonly hidden aria-label="Nội dung báo giá"></textarea></dialog>`;
+const tuVan = `<div id="tu-van" role="dialog" aria-modal="true" aria-labelledby="hoi-ten" hidden>
+<div class="dau-tv"><div>${wordmark}<button class="vao" type="button">Vào trang chủ</button></div></div>
+<section class="hoi"><div class="khung"><div class="cot"><h1 id="hoi-ten">Bạn muốn tư vấn phim cách nhiệt</h1>
+<p class="dan-hoi">Cứ hỏi tự nhiên như đang nhắn tin, Hüper Optik trả lời bạn ngay.</p>
+<form><textarea rows="1" maxlength="500" placeholder="Nhập câu hỏi của bạn…" aria-label="Câu hỏi của bạn" enterkeyhint="send"></textarea><button class="gui" aria-label="Gửi câu hỏi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
+<div class="goi-y">${["Dán xe sedan giá bao nhiêu?", "Kính lái nên dán mã nào?", "C20 và C05 khác gì nhau?", "Đại lý ở Hà Nội"].map((q) => `<button type="button">${q}</button>`).join("")}<button class="xuong">Xây dựng báo giá ↓</button></div>
+<div class="cac-luot" aria-live="polite"><div class="dap chao"><span class="te"></span><p class="loi">Chào anh/chị! Em là trợ lý của Hüper Optik. Anh/chị đang đi xe gì, và muốn xe mát hơn hay kín đáo hơn ạ?</p></div></div>
+<p class="mien">Trợ lý AI trả lời theo thông tin và bảng giá trên web. Giá cuối cùng được xác nhận khi xem xe.</p></div></div></section>
+${tinhGia('<button class="vao" type="button">Vào trang chủ →</button>')}</div>
+<script>try{if(!sessionStorage.ho_vao&&location.hash.length<2)document.getElementById("tu-van").hidden=false}catch(e){}</script>
+${toBaoGia}
 `;
 page({
   head: '<link rel="stylesheet" href="/bao-gia.css">', truoc: tuVan, js: '<script src="/bao-gia.js" type="module"></script>',
   path: "/", title: home.seoTitle, desc: home.seoDesc, lastmod: home.modified,
-  body: `<section class="hero"><div class="w"><h1 aria-label="Hüper Optik – Phim cách nhiệt">${wordmark}<span>Phim cách nhiệt</span></h1><div class="hang">${btn(BAO_GIA, "Nhận báo giá", "to")}${btn("/store/", "Hệ thống đại lý", "to")}</div><button class="tv-lai" type="button" hidden>← Quay lại hỏi tư vấn, tính giá</button></div></section>
+  body: `<section class="hero"><div class="w"><h1 aria-label="Hüper Optik – Phim cách nhiệt">${wordmark}<span>Phim cách nhiệt</span></h1><div class="hang">${btn(XAY_DUNG, "Xây dựng báo giá", "to")}${btn("/store/", "Hệ thống đại lý", "to")}</div><button class="tv-lai" type="button" hidden>← Quay lại hỏi tư vấn, tính giá</button></div></section>
 <section class="w gt"><h2>Hüper Optik™ Touch of Life</h2><p class="dan">Phim cách nhiệt Hüper Optik Ceramic Series được sản xuất bởi công nghệ men gốm đa lớp, với vật liệu siêu cứng Titanium Nitride (TiN), không sử dụng kim loại và không nhuộm màu. Mang đến cho người tiêu dùng một sản phẩm siêu bền trong điều kiện thời tiết khắc nghiệt nhất.</p>
 <div class="luoi3">${FEAT.map(([t, d, i]) => `<div>${hex(i)}<h3>${t}</h3><p>${d}</p></div>`).join("")}</div></section>
 <section class="toi"><div class="w hai"><div><h2>Những điểm đột phá của Ceramic</h2><img src="/img/lon.jpg" alt="Kỹ thuật viên Hüper Optik dán phim cách nhiệt cho xe" loading="lazy" width="900" height="900"></div><div><p>Hüper Optik Ceramic Series là dòng phim cách nhiệt hàng đầu của chúng tôi. Đây là thương hiệu được người tiêu dùng ưa chuộng nhất bởi công nghệ cách nhiệt, chống nắng đến từ Đức. Các dòng phim Ceramic được sản xuất bằng Titanium Nitride (TiN) đa lớp. Dòng phim này đã được cấp bằng sáng chế của Hoa Kỳ * cho cấu trúc phim đa lớp sáng tạo.</p>${btn(CATS[0].path, "Xem thêm")}<img src="/img/nho.jpg" alt="Xe đã dán phim cách nhiệt Hüper Optik" loading="lazy" width="700" height="700"><p class="rhino"><b>Black Rhino</b>Kín đáo sang trọng – Cản nhiệt hiệu quả – Tầm nhìn khác biệt</p></div></div></section>
@@ -237,7 +244,7 @@ const groups = [
 for (const [id, g, name, img] of groups) {
   const p = post(id);
   const ps = [...p.content.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])).filter((t) => t.length > 60);
-  const body = `${split("Hüper Optik", name, img, `<h2>Hiệu suất Bền bỉ và Phi thường</h2>${[...new Set(ps)].map((t) => `<p>${esc(t)}</p>`).join("")}`, btn(BAO_GIA, "Nhận báo giá", "to"))}
+  const body = `${split("Hüper Optik", name, img, `<h2>Hiệu suất Bền bỉ và Phi thường</h2>${[...new Set(ps)].map((t) => `<p>${esc(t)}</p>`).join("")}`, nutGia(g))}
 <section class="w"><h2>Các dòng phim</h2><div class="luoi3">${[...CATS.filter((c) => c.group === g), ...(g === "oto" ? [CERAMIC] : [])].map(catCard).join("")}</div></section>${cta}`;
   page({ path: p.path, title: p.seoTitle, desc: p.seoDesc || cut(ps[0], 155), body, lastmod: p.modified });
   // trang danh mục cha của WordPress có cùng nội dung
@@ -257,7 +264,7 @@ for (const c of CATS) {
   const others = posts.filter((p) => p.cats.includes(c.id) && !films.includes(p) && p.id !== c.intro);
   page({
     path: c.path, title: `${c.name} - Huper Optik Việt Nam`, desc: intro.seoDesc || cut(firstPara(c.intro), 155), lastmod: intro.modified,
-    body: `${split(c.sub ?? "Hüper Optik", c.short ?? c.name, `/img/${c.img}.jpg`, `<p>${esc(firstPara(c.intro))}</p>${films.length ? strengths(c.intro) : ""}${btn(intro.path, "Đọc bài giới thiệu")}`, btn(BAO_GIA, "Nhận báo giá", "to"))}
+    body: `${split(c.sub ?? "Hüper Optik", c.short ?? c.name, `/img/${c.img}.jpg`, `<p>${esc(firstPara(c.intro))}</p>${films.length ? strengths(c.intro) : ""}${btn(intro.path, "Đọc bài giới thiệu")}`, nutGia(c.group))}
 ${films.length ? `<section class="w phims">${films.map(filmBlock).join("")}<p class="chu">Thông số theo bảng kỹ thuật của Hüper Optik, tính cho kính một lớp, trong suốt 1/8" (3mm) theo hướng dẫn của NFRC.</p></section>` : `<section class="w bv hep2">${clean(intro.content)}</section>`}
 ${others.length ? `<section class="w"><h2>Tìm hiểu thêm</h2><div class="luoi3 ke">${others.map(newsCard).join("")}</div></section>` : ""}${cta}`,
   });
@@ -277,9 +284,10 @@ for (const p of posts) {
   const film = FILM_CODE[p.id];
   page({
     path: decodeURI(p.path), active: back[0], title: p.seoTitle, desc: p.seoDesc || cut(text(p.content), 155), image: p.image || undefined, lastmod: p.modified, type: "article",
+    ...(p.path === BAO_GIA && { head: '<link rel="stylesheet" href="/bao-gia.css">', js: '<script src="/bao-gia.js" type="module"></script>' }),
     body: film
       ? `<section class="w dau"><nav class="vt2"><a href="${back[0]}">${back[1]}</a></nav><h1>${esc(p.title)}</h1><div class="phims">${filmBlock(p)}</div>${p.image ? `<img class="anhphim" src="${p.image}" alt="${esc(p.title)}" loading="lazy">` : ""}</section>${cta}`
-      : `<article class="w dau hep2"><nav class="vt2"><a href="${back[0]}">${back[1]}</a></nav><h1>${esc(p.title)}</h1><time datetime="${p.date}">${p.date.split("-").reverse().join("/")}</time><div class="bv${p.path === BAO_GIA ? " tien" : ""}">${p.path === BAO_GIA ? clean(p.content.replace(/-280x280/g, "")) : clean(p.content)}</div></article><section class="w"><h2>Bài viết khác</h2><div class="luoi3 ke">${same.map(newsCard).join("")}</div></section>${cta}`,
+      : `<article class="w dau hep2${p.path === BAO_GIA ? " dau-gia" : ""}"><nav class="vt2"><a href="${back[0]}">${back[1]}</a></nav><h1>${esc(p.title)}</h1>${p.path === BAO_GIA ? `</article><div id="tu-van" class="nhung">${tinhGia()}</div>${toBaoGia}<article class="w hep2">` : `<time datetime="${p.date}">${p.date.split("-").reverse().join("/")}</time>`}<div class="bv${p.path === BAO_GIA ? " tien" : ""}">${p.path === BAO_GIA ? clean(p.content.replace(/-280x280/g, "")) : clean(p.content)}</div></article><section class="w"><h2>Bài viết khác</h2><div class="luoi3 ke">${same.map(newsCard).join("")}</div></section>${cta}`,
   });
 }
 
@@ -369,7 +377,7 @@ GIÁ KÍNH NÓC TRỌN BỘ (đồng, đã gồm phim, công lắp đặt và VA
 ${Object.entries(GIA).map(([k, g]) => `- ${k}: nóc đơn ${tien(g[4])}đ; panorama ${tien(g[4] * 2)}đ; full kính nóc ${tien(g[4] * 3)}đ`).join("\n")}
 GIÁ TRỌN XE THEO KIỂU THÂN XE (đã gồm phim, công lắp đặt và VAT, chưa tính kính nóc):
 ${THAN.map(([ma, ten, n]) => `- ${ten} (1 kính lái, ${2 + n} kính sườn, 1 kính hậu): ${goiGia(n)}. Xe: ${(xeTheoThan[ma] ?? []).join(", ")}`).join("\n")}
-Muốn chọn mã khác cho từng vị trí, khách dùng bảng "Tự tạo báo giá" ngay bên dưới ô chat, chọn hãng xe và dòng xe là ra giá.
+Muốn chọn mã khác cho từng vị trí, khách dùng bảng "Xây dựng báo giá" ngay bên dưới ô chat hoặc ở trang Báo giá, chọn hãng xe và dòng xe là ra giá.
 NHÀ KÍNH: có phim cách nhiệt cho căn hộ, nhà kính, tòa nhà thương mại và phim an toàn giữ cố định mảnh kính vỡ. Web chưa có giá, cần liên hệ để khảo sát và báo giá.
 ĐẠI LÝ (chỉ có ở các tỉnh này, xem tại huperoptik.com.vn/store/):
 ${dealers.map((d) => `- ${d.tinh}: ${d.ten}, ${d.diaChi}, ĐT ${d.dt.join(" hoặc ")}`).join("\n")}`;

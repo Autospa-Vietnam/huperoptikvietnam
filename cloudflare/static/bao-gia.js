@@ -1,4 +1,5 @@
-// Trang mở đầu hiện trước trang chủ, gồm ô hỏi tư vấn và bảng "Tự tạo báo giá". Cách tính giá theo mục Hüper Optik trên autospavietnam.com.
+// Trang mở đầu hiện trước trang chủ, gồm ô hỏi tư vấn và bảng "Xây dựng báo giá". Trang báo giá chỉ có bảng này.
+// Cách tính giá theo mục Hüper Optik trên autospavietnam.com.
 // Bảng giá chạy hoàn toàn trên máy khách: không lưu và không gửi họ tên, số điện thoại, email đi đâu.
 
 import { GIA, VI_TRI, NOC, THAN, XE, kieuThan } from "./gia.mjs";
@@ -103,6 +104,9 @@ import { GIA, VI_TRI, NOC, THAN, XE, kieuThan } from "./gia.mjs";
   T(".dong").addEventListener("click", () => to.close());
   to.addEventListener("click", (e) => { if (e.target === to) to.close(); });
 
+  ve();
+  if (!$(".hoi")) return;
+
   // ---------- Ô hỏi tư vấn: câu trả lời do /api/hoi trả về, luôn hiển thị dạng chữ thuần ----------
   const nhap = $("textarea"), gui = $(".gui"), lich = [];
   let ban = false;
@@ -155,6 +159,5 @@ import { GIA, VI_TRI, NOC, THAN, XE, kieuThan } from "./gia.mjs";
   const lai = document.querySelector(".tv-lai");
   lai.hidden = false;
   lai.addEventListener("click", () => { mo(true); h.scrollTop = 0; nhap.focus({ preventScroll: true }); });
-  ve();
   if (!h.hidden) { mo(true); if (innerWidth >= 1000) nhap.focus({ preventScroll: true }); }
 })();

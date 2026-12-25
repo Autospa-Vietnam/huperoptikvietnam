@@ -1,4 +1,4 @@
-// Giá phim, mã phim và danh sách xe, dùng chung cho bảng tự tạo báo giá (bao-gia.js) và ô hỏi tư vấn (build.mjs).
+// Giá phim, mã phim và danh sách xe, dùng chung cho bảng xây dựng báo giá (bao-gia.js) và ô hỏi tư vấn (build.mjs).
 // Sửa giá ở đây thì sửa cả bảng giá trong bài 854 của data/noi-dung.json; build.mjs báo lỗi nếu hai nơi lệch nhau.
 // Giá 1 tấm, đã gồm phim, công lắp đặt và VAT: [kính lái, sườn trước, sườn sau, kính hậu, kính nóc đơn]
 export const GIA = {

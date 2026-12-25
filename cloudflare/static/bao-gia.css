@@ -1,4 +1,4 @@
-/* Trang mở đầu trước trang chủ: ô hỏi tư vấn và bảng "Tự tạo báo giá". Màu theo huperoptikusa.com: vạch xanh, nền trắng, mảng xanh trên ảnh. */
+/* Trang mở đầu trước trang chủ: ô hỏi tư vấn và bảng "Xây dựng báo giá". Màu theo huperoptikusa.com: vạch xanh, nền trắng, mảng xanh trên ảnh. */
 .dang-tv{overflow:hidden}
 #tu-van{--s:#4f8a00;position:fixed;inset:0;z-index:50;overflow-y:auto;color:#333;font:400 17px/1.5 var(--t);background:#fff}
 #tu-van :is(button,select,input,textarea){font-family:inherit}
@@ -7,6 +7,11 @@
 #tu-van .dau-tv>div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;color:#58595b}
 #tu-van .dau-tv svg{display:block;width:clamp(140px,18vw,215px)}
 #tu-van :focus-visible{outline:3px solid #333;outline-offset:2px}
+/* Bảng báo giá đặt trong trang báo giá */
+#tu-van.nhung{position:static;overflow:visible;z-index:auto}
+#tu-van.nhung .tinh-gia{scroll-margin-top:0}
+#tu-van.nhung .khung{padding-block:20px 0}
+.dau-gia{padding-bottom:0}.dau-gia h1{margin-bottom:0}
 /* Ô hỏi tư vấn */
 #tu-van .hoi{position:relative;overflow:hidden;background:linear-gradient(100deg,#2c5000,#4a7a14);color:#fff}
 #tu-van .hoi:before{content:"";position:absolute;right:0;top:0;width:66%;max-width:1150px;aspect-ratio:1600/836;background:linear-gradient(#1c3300d9,#1c330000 38%),url(/img/porsche-918.jpg) center/cover;-webkit-mask:linear-gradient(90deg,#0000 4%,#000 48%),linear-gradient(#000 78%,#0000);mask:linear-gradient(90deg,#0000 4%,#000 48%),linear-gradient(#000 78%,#0000);-webkit-mask-composite:source-in;mask-composite:intersect}
@@ -40,7 +45,7 @@
 #tu-van .cho i:nth-child(2){animation-delay:.2s}#tu-van .cho i:nth-child(3){animation-delay:.4s}
 @keyframes cho{from{opacity:.25}}
 #tu-van .mien{margin:14px 0 0;font-size:15px;text-shadow:0 1px 8px #1c3300}
-/* Bảng tự tạo báo giá */
+/* Bảng xây dựng báo giá */
 #tu-van .tinh-gia{scroll-margin-top:76px}
 #tu-van .tinh-gia .khung{padding-block:clamp(32px,5vh,56px) 48px}
 #tu-van h2{font-size:clamp(27px,3.4vw,42px);line-height:1.2;text-align:center;color:#333;margin:0 0 8px;letter-spacing:.1em}
