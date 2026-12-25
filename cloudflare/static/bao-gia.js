@@ -2,7 +2,9 @@
 // Cách tính giá theo mục Hüper Optik trên autospavietnam.com.
 // Bảng giá chạy hoàn toàn trên máy khách: không lưu và không gửi họ tên, số điện thoại, email đi đâu.
 
-import { GIA, VI_TRI, NOC, THAN, XE, kieuThan } from "./gia.mjs";
+import { GIA as GIA_HO, GIA_BC, VI_TRI, NOC, THAN, XE, kieuThan } from "./gia.mjs";
+
+const GIA = { ...GIA_HO, ...GIA_BC }, laBC = (ma) => ma in GIA_BC;
 
 (() => {
   const h = document.getElementById("tu-van"), $ = (q) => h.querySelector(q);
@@ -20,6 +22,7 @@ import { GIA, VI_TRI, NOC, THAN, XE, kieuThan } from "./gia.mjs";
     const dong = VI_TRI.map(([k, ten], i) => ({ ten: k === "noc" ? noc()[1] : ten, tam: soTam(k), ma: chon[k], gia: GIA[chon[k]]?.[i] })).filter((d) => d.tam && d.ma);
     return { dong, tong: dong.reduce((a, d) => a + d.gia * d.tam, 0) };
   };
+  const tenMa = (ma) => (laBC(ma) ? `${ma} (Black Ceramic)` : ma);
   const tenXe = () => xe && (o.hang.value.includes(",") ? xe[0] : `${o.hang.value} ${xe[0]}`);
   const luuY = () => { const t = than(); return t[3] && soTam("st") === 2 && soTam("ss") === t[2] ? t[3] : ""; };
 
@@ -29,7 +32,8 @@ import { GIA, VI_TRI, NOC, THAN, XE, kieuThan } from "./gia.mjs";
   o.than.append(...THAN.map(([m]) => el("option", { value: m })));
   const hang = {};
   for (const [k, ten, ma] of VI_TRI) {
-    const s = el("select", { "aria-label": `Mã phim ${ten.toLowerCase()}` }, el("option", { value: "" }, "Không dán"), ...ma.map((m) => el("option", { value: m }, m)));
+    const s = el("select", { "aria-label": `Mã phim ${ten.toLowerCase()}` }, el("option", { value: "" }, "Không dán"), ...ma.filter((m) => !laBC(m)).map((m) => el("option", { value: m }, m)),
+      el("optgroup", { label: "Black Ceramic (Ceramic truyền thống)" }, ...ma.filter(laBC).map((m) => el("option", { value: m }, m))));
     s.value = chon[k];
     s.addEventListener("change", () => { chon[k] = s.value; ve(); });
     const gia = el("span", { class: "dg" }), tam = el("span", { class: "sl" }), r = el("div", { class: "kinh" }, el("span", { class: "vi" }, ten), s, gia, tam);
@@ -56,7 +60,7 @@ import { GIA, VI_TRI, NOC, THAN, XE, kieuThan } from "./gia.mjs";
       if (x.n) { x.n.value = n; x.n.hidden = !chon[k]; x.tam.hidden = !!chon[k]; }
     });
     $(".tom").textContent = [tenXe(), t[1], noc()[1]].filter(Boolean).join(" · ");
-    $(".bang tbody").replaceChildren(...(dong.length ? dong.map((d) => el("tr", {}, el("td", {}, d.ten, el("small", {}, `${d.ma} · ${d.tam} tấm`)), el("td", {}, tien(d.gia * d.tam)))) : [el("tr", {}, el("td", { colspan: 2 }, "Chưa chọn vị trí nào để dán."))]));
+    $(".bang tbody").replaceChildren(...(dong.length ? dong.map((d) => el("tr", {}, el("td", {}, d.ten, el("small", {}, `${tenMa(d.ma)} · ${d.tam} tấm`)), el("td", {}, tien(d.gia * d.tam)))) : [el("tr", {}, el("td", { colspan: 2 }, "Chưa chọn vị trí nào để dán."))]));
     $(".tong").textContent = tien(tong);
     $(".tao").disabled = !dong.length;
     $(".nhac").hidden = !!xe;
@@ -73,19 +77,23 @@ import { GIA, VI_TRI, NOC, THAN, XE, kieuThan } from "./gia.mjs";
   // ---------- Tờ báo giá ----------
   const to = document.getElementById("to-bao-gia"), T = (q) => to.querySelector(q), bao = T(".tin");
   const oKhach = (n) => $(`[name=${n}]`).value.trim();
-  let chu = "", so = "";
+  let chu = "", so = "", ten = "";
   $(".tao").addEventListener("click", () => {
     const d = new Date(), hai = (n) => String(n).padStart(2, "0"), ngay = `${hai(d.getDate())}/${hai(d.getMonth() + 1)}/${d.getFullYear()}`;
     so = `HO-${d.getFullYear()}${hai(d.getMonth() + 1)}${hai(d.getDate())}-${1000 + Math.floor(Math.random() * 9000)}`;
-    const { dong, tong } = tinh(), xeGhi = `${tenXe() ?? "Chưa chọn"} (${than()[1]})`;
+    const { dong, tong } = tinh();
+    // Báo giá có mã BC thì không ghi là phim Hüper Optik
+    ten = dong.some((x) => laBC(x.ma)) ? "Báo giá phim cách nhiệt ô tô" : "Báo giá phim cách nhiệt Hüper Optik";
+    T("h2").textContent = ten;
+    const xeGhi = `${tenXe() ?? "Chưa chọn"} (${than()[1]})`;
     const khach = [["Khách hàng", oKhach("ten")], ["Điện thoại", oKhach("sdt")], ["Xe", xeGhi], ["Email", oKhach("email")]].filter((x) => x[1]);
     const ghi = ["Giá đã gồm phim, công lắp đặt và VAT. Bảo hành điện tử 10 năm.", luuY() && `Lưu ý, xe ${than()[1]}: ${luuY()}`, "Giá cuối cùng được xác nhận khi kiểm tra xe thực tế."].filter(Boolean);
     T(".so").replaceChildren("Số: ", el("b", {}, so), el("br"), `Ngày: ${ngay}`, el("br"), "Hiệu lực 7 ngày");
     T(".khach").replaceChildren(...khach.map(([a, b]) => el("span", {}, `${a}: `, el("b", {}, b))));
-    T("tbody").replaceChildren(...dong.map((x) => el("tr", {}, el("td", {}, `${x.ten} · ${x.ma}`), el("td", {}, String(x.tam)), el("td", {}, tien(x.gia)), el("td", {}, tien(x.gia * x.tam)))));
+    T("tbody").replaceChildren(...dong.map((x) => el("tr", {}, el("td", {}, `${x.ten} · ${tenMa(x.ma)}`), el("td", {}, String(x.tam)), el("td", {}, tien(x.gia)), el("td", {}, tien(x.gia * x.tam)))));
     T(".tong").textContent = tien(tong);
     T(".ghi").replaceChildren(...ghi.map((g) => el("p", {}, g)));
-    chu = [`BÁO GIÁ PHIM CÁCH NHIỆT HÜPER OPTIK`, `Số: ${so} · Ngày: ${ngay} · Hiệu lực 7 ngày`, ...khach.map((x) => x.join(": ")), "", ...dong.map((x) => `- ${x.ten} ${x.ma}, ${x.tam} tấm: ${tien(x.gia * x.tam)}`), `Tổng cộng: ${tien(tong)}`, "", ...ghi, "huperoptik.com.vn · 0929 292 999"].join("\n");
+    chu = [ten.toUpperCase(), `Số: ${so} · Ngày: ${ngay} · Hiệu lực 7 ngày`, ...khach.map((x) => x.join(": ")), "", ...dong.map((x) => `- ${x.ten} ${tenMa(x.ma)}, ${x.tam} tấm: ${tien(x.gia * x.tam)}`), `Tổng cộng: ${tien(tong)}`, "", ...ghi, "huperoptik.com.vn · 0929 292 999"].join("\n");
     bao.textContent = ""; T("textarea").hidden = true;
     to.showModal();
   });
@@ -99,7 +107,7 @@ import { GIA, VI_TRI, NOC, THAN, XE, kieuThan } from "./gia.mjs";
     const e = oKhach("email");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { bao.textContent = "Anh/chị đóng báo giá, nhập email ở ô Email rồi bấm tạo lại nhé."; return; }
     bao.textContent = "Đang mở ứng dụng email, báo giá đã soạn sẵn, anh/chị bấm gửi.";
-    location.href = `mailto:${encodeURIComponent(e)}?subject=${encodeURIComponent(`Báo giá Hüper Optik ${so}`)}&body=${encodeURIComponent(chu)}`;
+    location.href = `mailto:${encodeURIComponent(e)}?subject=${encodeURIComponent(`${ten} ${so}`)}&body=${encodeURIComponent(chu)}`;
   });
   T(".dong").addEventListener("click", () => to.close());
   to.addEventListener("click", (e) => { if (e.target === to) to.close(); });

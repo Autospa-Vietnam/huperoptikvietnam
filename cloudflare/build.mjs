@@ -198,14 +198,14 @@ const tinhGia = (nut = "") => `<section class="tinh-gia" id="xay-dung"><div clas
 </div><div class="hop ket">
 <h3>Bảng tính báo giá</h3><p class="tom"></p>
 <table class="bang"><tbody></tbody><tfoot><tr><td>Tổng cộng</td><td class="tong" aria-live="polite"></td></tr></tfoot></table>
-<p class="nho">Giá đã gồm phim, công lắp đặt và VAT. Bảo hành điện tử 10 năm của Hüper Optik.</p>
+<p class="nho">Giá đã gồm phim, công lắp đặt và VAT. Bảo hành điện tử 10 năm.</p>
 <div class="khach-tv"><input name="ten" placeholder="Họ tên" aria-label="Họ tên" autocomplete="name" maxlength="120"><input name="sdt" placeholder="Số điện thoại" aria-label="Số điện thoại" type="tel" autocomplete="tel" maxlength="20"><input name="email" placeholder="Email (không bắt buộc)" aria-label="Email, không bắt buộc" type="email" autocomplete="email" maxlength="150"></div>
 <button class="tao" type="button">Tạo báo giá, gửi email hoặc Zalo</button>${nut}
 <p class="nho nhac">Chọn hãng và dòng xe để web tính đúng số kính sườn. Nếu không có xe trong danh sách, hãy chọn kiểu thân xe.</p>
 <div class="lien"><a href="${TEL}">Gọi ${HOTLINE}</a><a href="${ZALO}" target="_blank" rel="noopener">Nhắn Zalo</a></div>
 </div></div></div></section>`;
 const toBaoGia = `<dialog id="to-bao-gia" aria-labelledby="to-ten"><button class="dong" type="button" aria-label="Đóng">✕</button>
-<div class="dau-to"><div><h2 id="to-ten">Hüper Optik · Báo giá</h2><p>huperoptik.com.vn · ${HOTLINE}</p></div><p class="so"></p></div>
+<div class="dau-to"><div><h2 id="to-ten">Báo giá phim cách nhiệt</h2><p>huperoptik.com.vn · ${HOTLINE}</p></div><p class="so"></p></div>
 <div class="khach"></div>
 <table><thead><tr><th>Hạng mục</th><th>Tấm</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody></tbody></table>
 <div class="hang-tong"><span>Tổng cộng</span><span class="tong"></span></div><div class="ghi"></div>

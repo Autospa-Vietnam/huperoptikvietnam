@@ -10,11 +10,19 @@ export const GIA = {
   C15: [null, 2000000, 2000000, 3000000, 2000000],
   C05: [null, 2500000, 2500000, 4000000, 2500000],
 };
-const TAT_CA = Object.keys(GIA);
+// Black Ceramic (BC), dòng Phim Ceramic truyền thống, giá theo autospavietnam.com. Để riêng vì bài 854 không có dòng này.
+// Chỉ dùng trong bảng xây dựng báo giá, không ghi BC là phim Hüper Optik.
+export const GIA_BC = {
+  BC50: [5000000, 1200000, 1200000, 2000000, 1200000],
+  BC25: [null, 1200000, 1200000, 2000000, 1200000],
+  BC15: [null, 1200000, 1200000, 2000000, 1200000],
+  BC05: [null, 1200000, 1200000, 2000000, 1200000],
+};
+const TAT_CA = [...Object.keys(GIA), ...Object.keys(GIA_BC)];
 // Mã phim chọn được ở từng vị trí, cùng thứ tự cột với GIA
 export const VI_TRI = [
-  ["lai", "Kính lái", ["DREI", "C40", "C30"]],
-  ["st", "Sườn trước", ["C20", "C15", "DREI"]],
+  ["lai", "Kính lái", ["DREI", "C40", "C30", "BC50"]],
+  ["st", "Sườn trước", ["C20", "C15", "DREI", "BC25", "BC15"]],
   ["ss", "Sườn sau", TAT_CA],
   ["hau", "Kính hậu", TAT_CA],
   ["noc", "Kính nóc", TAT_CA],
