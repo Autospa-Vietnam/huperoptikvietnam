@@ -381,7 +381,7 @@ ${THAN.map(([ma, ten, n]) => `- ${ten} (1 kính lái, ${2 + n} kính sườn, 1 
 Muốn chọn mã khác cho từng vị trí, khách dùng bảng "Xây dựng báo giá" ngay bên dưới ô chat hoặc ở trang Báo giá, chọn hãng xe và dòng xe là ra giá.
 NHÀ KÍNH: có phim cách nhiệt cho căn hộ, nhà kính, tòa nhà thương mại và phim an toàn giữ cố định mảnh kính vỡ. Web chưa có giá, cần liên hệ để khảo sát và báo giá.
 ĐẠI LÝ (chỉ có ở các tỉnh này, xem tại huperoptik.com.vn/store/):
-${dealers.map((d) => `- ${d.tinh}: ${d.ten}, ${d.diaChi}, ĐT ${d.dt.join(" hoặc ")}`).join("\n")}`;
+${tinh.flatMap((t) => dealers.filter((d) => d.tinh.split(", ").includes(t)).map((d) => `- ${t}: ${d.ten}, ${d.diaChi}, ĐT ${d.dt.join(" hoặc ")}`)).join("\n")}`;
 writeFileSync(join(root, "dist/tu-van.json"), JSON.stringify({ duLieu: tuVanAI }));
 
 // Bỏ ảnh không trang nào dùng tới
