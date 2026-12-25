@@ -43,7 +43,7 @@ const CATS = [
 // Trang chỉ giới thiệu, không có giá. Không gắn tên Hüper Optik vào dòng phim này.
 const CERAMIC = {
   path: OTO + "phim-ceramic-truyen-thong/", name: "Phim Ceramic truyền thống", img: "sp-phim-ceramic", color: "#3a3f42",
-  teaser: "Black Ceramic, dòng phim gốm tông đen, cản nhiệt hồng ngoại và hơn 99% tia UV, không cản sóng điện thoại hay định vị.",
+  teaser: "Black Ceramic (BC), dòng phim truyền thống với công nghệ Ceramic Nhôm Nitride, tông đen, cản nhiệt hồng ngoại và hơn 99% tia UV, không cản sóng điện thoại hay định vị.",
 };
 const FILM_IDS = [961, 963, 962, 960, 964, 945, 946]; // C05, C15, C20, C30, C40, Drei, Sech
 const FILM_CODE = { 961: "C05", 963: "C15", 962: "C20", 960: "C30", 964: "C40", 945: "Drei", 946: "Sech" };
@@ -266,7 +266,7 @@ ${others.length ? `<section class="w"><h2>Tìm hiểu thêm</h2><div class="luoi
 // Phim Ceramic truyền thống (Black Ceramic)
 page({
   path: CERAMIC.path, title: "Phim Ceramic truyền thống - Black Ceramic", desc: CERAMIC.teaser, image: `/img/${CERAMIC.img}.jpg`, lastmod: "2026-12-24",
-  body: `${split("Phim ô tô", CERAMIC.name, `/img/${CERAMIC.img}.jpg`, `<h2>Black Ceramic</h2><p>Black Ceramic là dòng phim cách nhiệt gốm truyền thống dành cho ô tô, tông đen sang trọng, giúp xe mát và kín đáo hơn mà không gây nhiễu sóng.</p><ul><li>Cản nhiệt hồng ngoại, giảm nóng trong xe khi đi và đỗ dưới nắng</li><li>Chặn hơn 99% tia UV, bảo vệ da, mắt và nội thất</li><li>Không cản sóng điện thoại hay định vị GPS</li><li>Có nhiều mức sáng tối: loại sáng cho kính lái, loại tối cho kính sườn, kính hậu và kính nóc</li></ul>`, btn(TEL, "Gọi tư vấn", "to"))}${cta}`,
+  body: `${split("Phim ô tô", CERAMIC.name, `/img/${CERAMIC.img}.jpg`, `<h2>Black Ceramic (BC)</h2><p>Black Ceramic (BC) là dòng sản phẩm truyền thống dành cho ô tô với công nghệ Ceramic Nhôm Nitride, tông đen sang trọng, giúp xe mát và kín đáo hơn mà không gây nhiễu sóng.</p><ul><li>Cản nhiệt hồng ngoại, giảm nóng trong xe khi đi và đỗ dưới nắng</li><li>Chặn hơn 99% tia UV, bảo vệ da, mắt và nội thất</li><li>Không cản sóng điện thoại hay định vị GPS</li><li>Có nhiều mức sáng tối: loại sáng cho kính lái, loại tối cho kính sườn, kính hậu và kính nóc</li></ul>`, btn(TEL, "Gọi tư vấn", "to"))}${cta}`,
 });
 
 // Bài viết
@@ -355,7 +355,7 @@ BẢO HÀNH: bảo hành điện tử 10 năm với lỗi bong tróc, rạn nứ
 THÔNG SỐ (VLT là phần trăm ánh sáng truyền qua, càng thấp càng tối và kín đáo; TSER là tổng năng lượng mặt trời bị loại bỏ, càng cao càng mát):
 ${Object.entries(SPEC).filter(([k]) => k).map(([k, s]) => `- ${k}: VLT ${s.vlt}%, TSER ${s.tser}%, cản hơn 99% tia UV`).join("\n")}
 - C70: phim nano ceramic gần như trong suốt, web chưa có thông số.
-DÒNG PHIM: C05, C15, C20, C30, C40 là X3 Ceramics, phim gốm Titanium Nitride (TiN) nhiều lớp, không dùng kim loại, không nhuộm màu. Drei và Sech là phim kim loại Select Series, tráng nhiều lớp vàng và bạc.
+DÒNG PHIM: dòng C gồm C05, C15, C20, C30, C40 là X3 Ceramics, dòng Ceramic đa lớp với Titanium Nitride (TiN), không dùng kim loại, không nhuộm màu. Drei và Sech là phim kim loại Select Series, tráng nhiều lớp vàng và bạc.
 LỜI KHUYÊN CHỌN MÃ:
 - Kính lái chỉ dán Drei, Sech, C70, C40 hoặc C30. Không dán C20, C15, C05 cho kính lái.
 - Drei: ${bai(780).replace(/Mọi chi tiết.*$/, "")}
